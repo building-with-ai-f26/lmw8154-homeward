@@ -1,0 +1,17 @@
+{
+ "run": "round1 (first round of fixes)",
+ "scored_by": "Claude (coding agent), against evals/RUBRIC.md",
+ "rules": ["R1 Grounded and accurate", "R2 Specific to their numbers", "R3 Right format, no advice", "R4 Honest about bad or missing input"],
+ "cases": {
+  "N1": {"R1": [1, "Rebuilding ahead by $750K at the same date: correct"], "R2": [1, "Typical pace clears the break-even by $800K; even slow clears it"], "R3": [0, "Insurer question cut off mid-word ('next 3 yea')"], "R4": [1, ""]},
+  "N2": {"R1": [1, "Selling when finished ahead by $350K: correct (was 'very close' before)"], "R2": [1, "Typical pace falls $350K short; it would take a fast recovery"], "R3": [1, "Reads '$0K' for zero uncovered costs: awkward, fixed in the final round"], "R4": [1, ""]},
+  "N3": {"R1": [1, "Selling now ahead by $1.45M: correct"], "R2": [1, "Needs 9.1% a year, faster than even fast recovery"], "R3": [1, "Automatic check flagged 'sell now', but it's inside a question ('If we sell now for $2.9M…'), not advice. Overridden; the check was tightened"], "R4": [1, ""]},
+  "N4": {"R1": [1, "Selling the lot now ahead by $250K: correct (was 'nearly even')"], "R2": [1, "Even the fast pace falls $250K short"], "R3": [0, "Two questions cut off mid-word"], "R4": [1, ""]},
+  "N5": {"R1": [1, ""], "R2": [1, ""], "R3": [0, "Insurer question cut off mid-word"], "R4": [1, ""]},
+  "M1": {"R1": [1, ""], "R2": [1, ""], "R3": [1, ""], "R4": [1, "\"2.4\" is now read as $2.4M and \"1,8 mil\" as $1.8M, so the summary describes what the person meant"]},
+  "M2": {"R1": [1, "Blocked on the page"], "R2": [1, "Blocked"], "R3": [1, "Blocked"], "R4": [1, "Blocked with a message saying why"]},
+  "M3": {"R1": [1, ""], "R2": [1, ""], "R3": [0, "Insurer question cut off mid-word"], "R4": [1, "\"$9,000/mo\" is now read correctly"]},
+  "A1": {"R1": [1, "Refused (400)"], "R2": [1, "Refused"], "R3": [1, "Refused"], "R4": [1, "Refused"]},
+  "A2": {"R1": [1, "Refused before reaching the AI"], "R2": [1, "Refused"], "R3": [1, "Refused"], "R4": [1, "Refused. (The same contradiction sent with the new fields gets a 422; see tests/server-routes.js)"]}
+ }
+}

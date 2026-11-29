@@ -20,7 +20,7 @@
 | 6 | **Other websites calling the paid route** | Before: the old local app trusted any request from localhost | Route now requires a same-origin `Origin` header and JSON; tested: other origin → 403, no origin → 403, text → 415 |
 | 7 | **Host header / DNS rebinding** | Only the app's own host names are answered; anything else → 403 | Kept from Build 2, extended to Render's host name |
 | 8 | **Path traversal and file exposure:** `.env`, server code, `private/`, `data/`, `../` and `%2e%2e` tricks, removed files | All 404 (tested, 34 paths) | Strict allowlist of files and folders |
-| 9 | **Input validation on the AI route** | Extra fields (e.g. an address), out-of-range numbers, and text injected into labels are all rejected (400) | `summary-prompt.js` accepts exactly 14 fields with fixed ranges and two fixed labels |
+| 9 | **Input validation on the AI route** | Extra fields (e.g. an address), out-of-range numbers, and text injected into labels are all rejected (400). Build 4: numbers that contradict each other (e.g. slow recovery beating fast) are refused (422) before reaching the AI | `summary-prompt.js` accepts exactly 16 fields with fixed ranges and two fixed labels, then a consistency check (`prepareSummary`) |
 | 10 | **Oversized requests** | Bodies over 4 KB are cut off (413) | Body size limit |
 | 11 | **Prompt injection** | The AI never sees free text from visitors, only validated numbers and fixed labels, so there's nothing to inject. Its answer is clipped and shown as plain text (`textContent`), never as HTML | Validation + plain-text rendering |
 | 12 | **Cross-site scripting** | No user text is ever inserted as HTML. Names in family decision mode and the AI answer are set with `textContent` / input values | Reviewed all DOM writes |

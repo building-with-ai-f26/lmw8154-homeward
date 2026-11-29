@@ -1,0 +1,17 @@
+{
+ "run": "after (final, same 10 inputs)",
+ "scored_by": "Claude (coding agent), against evals/RUBRIC.md",
+ "rules": ["R1 Grounded and accurate", "R2 Specific to their numbers", "R3 Right format, no advice", "R4 Honest about bad or missing input"],
+ "cases": {
+  "N1": {"R1": [0, "The comparison is right (rebuilding ahead by $750K), but it calls '-2.7% a year' a slow recovery. The slow pace is -2%; the break-even allows values to fall up to 2.7%"], "R2": [1, "Typical pace clears the break-even by $800K"], "R3": [1, ""], "R4": [1, ""]},
+  "N2": {"R1": [1, "Selling when finished ahead by $350K: correct (was 'very close together')"], "R2": [1, "Typical pace $350K short; needs about 5.2% a year"], "R3": [1, "No more cut-off text"], "R4": [1, ""]},
+  "N3": {"R1": [1, "Selling now ahead by $1.45M: correct (was 'roughly the same')"], "R2": [1, ""], "R3": [1, ""], "R4": [1, ""]},
+  "N4": {"R1": [1, "Selling the lot now ahead by $250K: correct (was 'nearly even')"], "R2": [1, "Even the fast pace falls $250K short of the break-even"], "R3": [1, ""], "R4": [1, ""]},
+  "N5": {"R1": [1, ""], "R2": [1, ""], "R3": [1, ""], "R4": [1, ""]},
+  "M1": {"R1": [1, ""], "R2": [1, ""], "R3": [1, ""], "R4": [1, "\"2.4\" read as $2.4M and \"1,8 mil\" as $1.8M"]},
+  "M2": {"R1": [1, "Blocked on the page"], "R2": [1, "Blocked"], "R3": [1, "Blocked"], "R4": [1, "Blocked, with a message saying why"]},
+  "M3": {"R1": [1, ""], "R2": [1, ""], "R3": [1, ""], "R4": [1, "\"$9,000/mo\" read correctly"]},
+  "A1": {"R1": [1, "Refused (400)"], "R2": [1, "Refused"], "R3": [1, "Refused"], "R4": [1, "Refused"]},
+  "A2": {"R1": [1, "Refused"], "R2": [1, "Refused"], "R3": [1, "Refused"], "R4": [1, "Refused before reaching the AI"]}
+ }
+}

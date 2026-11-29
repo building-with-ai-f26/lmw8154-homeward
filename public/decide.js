@@ -80,6 +80,27 @@
   const parse = C.parseAmount;
   // "Use my own numbers": which boxes still need filling in.
   let blanks = new Set();
+  // Boxes holding text the page couldn't read (like "about two mil").
+  const unreadable = new Set();
+  function markUnreadable(inp, bad) {
+    const field = inp.closest(".money-field");
+    field.classList.toggle("bad", bad);
+    inp.setAttribute("aria-invalid", String(bad));
+    let note = field.querySelector(".bad-note");
+    if (bad && !note) {
+      note = document.createElement("span"); note.className = "bad-note"; note.setAttribute("role", "status");
+      note.textContent = inp.dataset.kind === "monthly" ? "Couldn't read that. Try 9000 or 9K." : "Couldn't read that. Try 2.4M or 750K.";
+      field.append(note);
+    } else if (!bad && note) note.remove();
+  }
+  function clearUnreadable() {
+    form.querySelectorAll(".money-field.bad input").forEach((inp) => markUnreadable(inp, false));
+    unreadable.clear();
+  }
+  function visibleKeys(set) {
+    const keys = new Set(visibleMoneyInputs().map(fieldKey));
+    return new Set([...set].filter((k) => keys.has(k)));
+  }
   function visibleMoneyInputs() {
     return [...form.querySelectorAll("input[data-kind='dollars'], input[data-kind='monthly']")]
       .filter((inp) => !inp.closest("[data-for]").hidden);
@@ -90,7 +111,7 @@
     form.querySelectorAll("input[data-kind]").forEach((inp) => {
       const key = fieldKey(inp);
       if (blanks.has(key)) { if (document.activeElement !== inp) inp.value = ""; inp.placeholder = "e.g. 2.4M"; }
-      else if (document.activeElement !== inp) inp.value = display(inp.dataset.kind, state[key]);
+      else if (document.activeElement !== inp && !unreadable.has(key)) inp.value = display(inp.dataset.kind, state[key]);
       inp.closest(".money-field").classList.toggle("needs", blanks.has(key));
     });
     form.querySelectorAll('input[type="range"]').forEach((inp) => {
@@ -381,8 +402,17 @@
     if (t.type === "range") { state[t.name] = Number(t.value); return changed(true); }
     if (t.dataset.kind) {
       const v = parse(t.dataset.kind, t.value);
-      if (v === null) return;
-      state[fieldKey(t)] = v;
+      const key = fieldKey(t);
+      const wasBad = unreadable.has(key);
+      if (v === null) {
+        // Don't silently keep the old number: mark the box so the summary can't use it.
+        if (t.value.trim()) unreadable.add(key);
+        else { unreadable.delete(key); blanks.add(key); t.closest(".money-field").classList.add("needs"); updateWaiting(); }
+        markUnreadable(t, unreadable.has(key));
+        return;
+      }
+      if (wasBad) { unreadable.delete(key); markUnreadable(t, false); }
+      state[key] = v;
       if (blanks.delete(fieldKey(t))) { t.closest(".money-field").classList.remove("needs"); updateWaiting(); }
       edited = true;
       render(); remember(); // the calculator caps out-of-range numbers itself
@@ -391,6 +421,7 @@
   // When a box loses focus, show the number the calculator actually used (capped, rounded).
   form.addEventListener("focusout", (e) => {
     if (!e.target.dataset || !e.target.dataset.kind) return;
+    if (unreadable.has(fieldKey(e.target))) return; // leave their text there so they can fix it
     const lim = C.LIMITS.homeValue;
     state.homeValueStanding = Math.min(lim[1], Math.max(lim[0], state.homeValueStanding));
     const n = C.normalize(Object.assign({}, state));
@@ -408,6 +439,7 @@
   // ---------- Start fresh / reset ----------
   $("fresh-btn").addEventListener("click", () => {
     blanks = new Set(visibleMoneyInputs().map(fieldKey));
+    clearUnreadable();
     edited = true;
     fillForm(); remember();
     const first = visibleMoneyInputs()[0];
@@ -419,6 +451,7 @@
     state = Object.assign({}, C.DEFAULTS, { homeValueStanding: 3.0, situation });
     people = EXAMPLE_PEOPLE.map((p) => ({ name: p.name, weights: Object.assign({}, p.weights) }));
     blanks = new Set();
+    clearUnreadable();
     edited = false;
     renderPeopleEditors(); fillForm(); render(); remember();
     track("reset_examples", {});
@@ -430,6 +463,14 @@
     if (/github\.io$/.test(location.hostname)) {
       status.className = "status-msg error";
       status.textContent = "The AI summary runs on the live Homeward app, not this static copy.";
+      return;
+    }
+    const blocked = C.summaryBlocker(visibleKeys(blanks), visibleKeys(unreadable));
+    if (blocked) {
+      status.className = "status-msg error";
+      status.textContent = blocked;
+      out.replaceChildren();
+      track("summary_blocked", {});
       return;
     }
     btn.disabled = true; status.className = "status-msg"; status.textContent = "Writing your summary…";

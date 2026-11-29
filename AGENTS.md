@@ -23,6 +23,7 @@
   - `tests/server-routes.js`: pages load, nothing outside the allowlist is reachable, host and origin checks, input checks on the AI route, security headers, and the rate limit (30 calls in a row, refused with 429).
   - `tests/posthog-pages.js`: every page has PostHog, the Decide page keeps `ph-no-capture` on inputs and results, and analytics events carry no numbers or names.
 - **Live security test:** `npm run check:live -- https://<app>.onrender.com` (searches the live site's code for secret keys, then calls the AI route 30 times; costs a few cents).
+- **AI summary quality test:** `npm run eval -- <name>` runs the 10 test inputs in `evals/cases.js` through the real page logic, server checks and AI, and saves `evals/results-<name>.json` (about $0.08–$0.10 a run; uses `.env`'s key). Score each answer against `evals/RUBRIC.md` and compare with `evals/scorecard-after.json` (39/40). Any change to the prompt, the model or what the AI receives must be re-tested this way before it ships.
 - **Rebuild neighborhood data:** `npm run build:data` (needs Python 3 with `openpyxl`, and the raw files in `private/raw-data/`; see `docs/market-data/SOURCES.md`).
 
 ```
@@ -42,7 +43,8 @@ docs/                  GitHub Pages site (Product Page), plus shared files the a
   images/, fonts/      Photos; self-hosted Fraunces font (license in fonts/OFL.txt)
   market-data/         Neighborhood totals (built by scripts/build_market_data.py) and SOURCES.md
   resources-data/      Recovery Resources data
-scripts/               build_market_data.py, check-live-rate-limit.js
+scripts/               build_market_data.py, build_rebuild_timing.py, check-live-rate-limit.js, eval-summary.js
+evals/                 AI summary test set, rubric, automatic checks, results and scorecards
 tests/                 npm test checks
 private/, data/        Git-ignored; never committed, never served
 ```
@@ -51,7 +53,7 @@ private/, data/        Git-ignored; never committed, never served
 - **Where:** PostHog's official snippet sits in the `<head>` of every page in `docs/` and `public/`. Region US (`https://us.i.posthog.com`). The `phc_` project key is public by design.
 - **What's collected:** pageviews, autocaptured clicks, and session replay with every input masked.
 - **What's never collected:** on the Decide page, the inputs form (`#inputs`) and results (`#results`) have `ph-no-capture`, so replays and click capture skip everything a family types or sees as a result. Shared-link numbers are removed from the address bar before PostHog loads.
-- **Custom events:** `scenario_changed` (situation, speed), `summary_requested` (situation, speed), `share_link_created`, `print_clicked`, `family_member_added` (people count), `start_fresh` (situation), `reset_examples`, `pulse_grid_mode` (mode). Never send dollar amounts, names or addresses.
+- **Custom events:** `scenario_changed` (situation, speed), `summary_requested` (situation, speed), `share_link_created`, `print_clicked`, `family_member_added` (people count), `start_fresh` (situation), `reset_examples`, `pulse_grid_mode` (mode), `rebuild_estimate_used` (pace, size bucket), `summary_blocked`. Never send dollar amounts, names or addresses.
 
 ## 5. Shipping (deploying to Render)
 First deploy (the human does steps 1–4; the agent can guide):
@@ -59,12 +61,13 @@ First deploy (the human does steps 1–4; the agent can guide):
 2. In Render: **New → Blueprint**, pick the repo. Render reads `render.yaml` (one free Node web service, tests run as the build step, health check `/healthz`).
 3. When asked for `OPENROUTER_API_KEY`, paste the key into Render's form. Never put it in a file, a commit, or a chat.
 4. Click **Apply** and wait for "Live". Copy the `https://<name>.onrender.com` address.
-5. Agent: set `APP_URL` in `docs/nav.js` and the live link on the Product Page to that address, run `npm test`, then (after asking) commit and push. Render redeploys automatically on every push to `main`.
+5. Agent: set `APP_URL` in `docs/nav.js` and the live link on the Product Page to that address, run `npm test`, then (after asking) commit and push.
 
 Every later deploy:
 1. `npm test` must pass locally (Render runs it again and refuses to deploy if it fails).
-2. Ask before pushing to `main` (pushing deploys).
-3. After Render shows "Live": open `/healthz`, load `/`, `/decide` and `/pulse` on a phone-sized screen, and check PostHog shows a pageview from the live site.
+2. Ask before pushing to `main`.
+3. Render does not always redeploy by itself (the service was set up from the public repo URL). After the push, check the Render dashboard: if there's no new deploy for the latest commit within a couple of minutes, click **Manual Deploy → Deploy latest commit**.
+4. After Render shows "Live": open `/healthz`, load `/`, `/decide` and `/pulse` on a phone-sized screen, and check PostHog shows a pageview from the live site.
 
 Rollback: Render dashboard → the service → **Events/Deploys** → pick the last good deploy → **Rollback**. Then fix forward with a new commit.
 
@@ -72,7 +75,7 @@ Rollback: Render dashboard → the service → **Events/Deploys** → pick the l
 Stop and ask the human before:
 - Deleting files or data, or rewriting Git history.
 - Anything touching keys, secrets, `.env`, Render environment variables, or account and repo permissions.
-- Anything that costs money: real AI calls (`npm run check:live`, testing the summary), changing the AI model, upgrading a Render plan, adding a paid service.
+- Anything that costs money: real AI calls (`npm run check:live`, `npm run eval`, testing the summary), changing the AI model, upgrading a Render plan, adding a paid service.
 - Pushing to `main` (it deploys) or changing deploy settings in `render.yaml`.
 - Adding an npm dependency or any new outside service, script or font host.
 - Changing what analytics collect or what the AI receives.

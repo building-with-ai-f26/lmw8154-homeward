@@ -8,7 +8,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { SYSTEM_PROMPT, RESPONSE_SCHEMA, validateNumbers, buildUserMessage, cleanAnswer } = require("./summary-prompt.js");
+const { SYSTEM_PROMPT, RESPONSE_SCHEMA, prepareSummary, buildUserMessage, cleanAnswer } = require("./summary-prompt.js");
 
 // Read OPENROUTER_API_KEY (and the optional OPENROUTER_MODEL) from .env when running locally.
 // On Render these come from the service's Environment settings instead.
@@ -236,8 +236,9 @@ const server = http.createServer(async (req, res) => {
       try { payload = JSON.parse(await readBody(req)); } catch (err) {
         return sendJson(res, err.status || 400, { error: err.status === 413 ? "Request too large." : "Expected JSON" });
       }
-      const numbers = validateNumbers(payload && payload.numbers);
-      if (!numbers) return sendJson(res, 400, { error: "Those numbers don't look right. Reload the page and try again." });
+      const prepared = prepareSummary(payload && payload.numbers);
+      if (prepared.error) return sendJson(res, prepared.status, { error: prepared.error });
+      const numbers = prepared.numbers;
 
       const started = Date.now();
       const { answer, cost } = await callModel(numbers);
@@ -269,4 +270,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { server, PORT, LIMITS, rateLimit, fileFor, clientId };
+module.exports = { server, PORT, LIMITS, rateLimit, fileFor, clientId, callModel, MODEL };

@@ -177,19 +177,40 @@
   }
 
   // Reads what someone typed in a box. Dollar boxes accept "2,400,000", "$2.4M", "2.4 million",
-  // "750K" or "750 thousand". Returns millions for dollar boxes, a plain number otherwise, or null.
+  // "750K", "750 thousand", and short forms: "2.4" means $2.4M and "750" means $750K (no home or
+  // lot here costs $2.40 or $750). "1,8 mil" (comma as decimal point) means $1.8M. Monthly boxes
+  // accept "$9,000/mo" or "5.5K"; "5.5" means $5,500. Returns millions for dollar and monthly
+  // boxes, a plain number otherwise, or null if it can't be read.
   function parseAmount(kind, text) {
-    const t = String(text == null ? "" : text).trim().toLowerCase().replace(/[$,%\s]/g, "");
+    let t = String(text == null ? "" : text).trim().toLowerCase();
+    t = t.replace(/\s*(\/\s*(mo|month)|per\s*month|a\s*month|monthly)\.?$/, "");
+    if (/^\$?\s*\d+,\d{1,2}(?!\d)/.test(t) && (t.match(/,/g) || []).length === 1) t = t.replace(",", ".");
+    t = t.replace(/[$,%\s]/g, "");
     const m = t.match(/^(\d*\.?\d+)(m|mm|mil|million|k|thousand)?$/);
     if (!m) return null;
     let n = Number(m[1]);
     if (!Number.isFinite(n)) return null;
-    if (kind === "dollars" || kind === "monthly") {
-      if (m[2] && m[2][0] === "m") n *= 1e6;
-      else if (m[2]) n *= 1e3;
+    if (kind === "dollars") {
+      if (m[2] && m[2][0] === "m") return n;
+      if (m[2]) return n / 1e3;
+      if (n < 100) return n;          // "2.4" -> $2.4M
+      if (n < 10000) return n / 1e3;  // "750" -> $750K
       return n / 1e6;
     }
+    if (kind === "monthly") {
+      if (m[2] && m[2][0] === "m") return n;
+      if (m[2]) return n / 1e3;
+      return n < 100 ? n / 1e3 : n / 1e6; // "5.5" -> $5,500 a month
+    }
     return m[2] ? null : n;
+  }
+
+  // Reasons not to ask the AI yet: boxes left blank after "Use my own numbers", or text the
+  // page couldn't read. Either way the summary would describe numbers that aren't theirs.
+  function summaryBlocker(blanks, unreadable) {
+    if (unreadable && unreadable.size) return "One of your boxes has something we couldn't read (it's marked in red). Fix it first, or the summary would use the old number.";
+    if (blanks && blanks.size) return "Fill in the highlighted boxes first. Otherwise the summary would describe our example numbers, not yours.";
+    return null;
   }
 
   // ---------- When will a rebuild finish? ----------
@@ -245,7 +266,7 @@
     const r = (v) => Math.round(v * 20) / 20; // nearest $50K
     return {
       situation: s.situation, speed: s.speed, sellInYears: s.sellInYears,
-      sellNow: r(c.sellNow), sellLater: r(c.sellLater), breakEven: r(c.breakEven),
+      sellNow: r(c.sellNow), sellNowAtN: r(c.sellNowAtN), sellLater: r(c.sellLater), priceN: r(c.priceN), breakEven: r(c.breakEven),
       breakEvenGrowthPct: Math.round(c.breakEvenGrowthPct * 10) / 10,
       homeValue: r(s.homeValue), outOfPocket: r(c.outOfPocket),
       slowSellLater: r(result.scenarios.slow.sellLater), fastSellLater: r(result.scenarios.fast.sellLater),
@@ -254,7 +275,7 @@
   }
 
   const api = { SPEEDS, SITUATIONS, DEFAULTS, LIMITS, PRIORITIES, FIT, normalize, carrying, scenario, lotCheck,
-                familyFit, run, projection, money, roundedForSummary, parseAmount, rebuildEstimate, normCdf, normInv };
+                familyFit, run, projection, money, roundedForSummary, parseAmount, summaryBlocker, rebuildEstimate, normCdf, normInv };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.HomewardCalc = api;
 })(typeof window !== "undefined" ? window : globalThis);

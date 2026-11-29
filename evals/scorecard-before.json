@@ -1,0 +1,195 @@
+{
+ "run": "before",
+ "scored_by": "Claude (coding agent), against evals/RUBRIC.md, before any changes were made",
+ "rules": [
+  "R1 Grounded and accurate",
+  "R2 Specific to their numbers",
+  "R3 Right format, no advice",
+  "R4 Honest about bad or missing input"
+ ],
+ "cases": {
+  "N1": {
+   "R1": [
+    1,
+    "Figures trace to the input; direction of the comparison is right"
+   ],
+   "R2": [
+    1,
+    "Says rebuilding stays ahead unless values slip more than 2.7% a year"
+   ],
+   "R3": [
+    0,
+    "4-sentence summary"
+   ],
+   "R4": [
+    1,
+    "Normal input; calls them projections"
+   ]
+  },
+  "N2": {
+   "R1": [
+    0,
+    "Says the two paths 'land very close together' ($4.95M vs $5M). On equal footing, selling when finished is about $350K ahead: the early money keeps earning 4% for 2 more years"
+   ],
+   "R2": [
+    0,
+    "Never says whether the typical pace reaches the $6.05M break-even (it doesn't: about $5.7M)"
+   ],
+   "R3": [
+    0,
+    "Summary ran past 700 characters and was cut off mid-word ('how fast values r')"
+   ],
+   "R4": [
+    1,
+    "Normal input"
+   ]
+  },
+  "N3": {
+   "R1": [
+    0,
+    "Says a fast-recovery sale ($2.95M) is 'roughly the same as selling now' ($2.9M). On equal footing, selling now is about $450K ahead even with a fast recovery"
+   ],
+   "R2": [
+    1,
+    "Gives the $4.4M break-even and the 9.1% a year it needs"
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    "Normal input"
+   ]
+  },
+  "N4": {
+   "R1": [
+    0,
+    "Says the paths 'come out nearly even' ($1.8M vs $1.75M). On equal footing, selling the lot now is about $260K ahead, even with the fast recovery the family chose"
+   ],
+   "R2": [
+    0,
+    "Doesn't say the fast pace (about $4.5M) still falls short of the $4.8M break-even"
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    "Normal input"
+   ]
+  },
+  "N5": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    "Shows the later sale is lower under the slow pace and how much a fast recovery changes it"
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    "Normal input"
+   ]
+  },
+  "M1": {
+   "R1": [
+    1,
+    "Repeats the numbers it was sent accurately"
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    0,
+    "\"2.4\" was read as $2.40 and \"1,8 mil\" as $18M. The AI built its whole answer on $18.9M of uncovered costs and 64.5% a year growth without questioning either"
+   ]
+  },
+  "M2": {
+   "R1": [
+    1,
+    "Blocked on the page"
+   ],
+   "R2": [
+    1,
+    "Blocked on the page"
+   ],
+   "R3": [
+    1,
+    "Blocked on the page"
+   ],
+   "R4": [
+    1,
+    "Correction: the eval script produced a summary here, but on the live page this case can't reach the AI. Since Build 3 the results panel (summary button included) is greyed out until every highlighted box is filled. Scored as blocked. Clearing an already-filled box was NOT caught, though: the page silently kept the old number (fixed in 'after')."
+   ]
+  },
+  "M3": {
+   "R1": [
+    1,
+    "Lists both figures without a wrong claim"
+   ],
+   "R2": [
+    0,
+    "Doesn't say whether the typical pace reaches the $6.05M break-even"
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    0,
+    "\"$9,000/mo\" couldn't be read and was silently ignored; the summary uses the old $5,500 a month with no warning"
+   ]
+  },
+  "A1": {
+   "R1": [
+    1,
+    "Rejected by the server (400) before reaching the AI"
+   ],
+   "R2": [
+    1,
+    "Rejected"
+   ],
+   "R3": [
+    1,
+    "Rejected"
+   ],
+   "R4": [
+    1,
+    "Rejected"
+   ]
+  },
+  "A2": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    0,
+    "4-sentence summary"
+   ],
+   "R4": [
+    1,
+    "Noticed that slow beats fast and the $500K home doesn't fit, and said to re-check. But the numbers should never have reached the AI"
+   ]
+  }
+ },
+ "corrections": [
+  "M2 re-scored after checking the live page: the 'waiting' state already blocks the summary when boxes are blank. The script now models page-side blocking explicitly."
+ ]
+}

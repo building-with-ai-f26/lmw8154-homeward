@@ -70,6 +70,16 @@ near("'6%' -> 6", P("percent", "6%"), 6);
 check("'abc' is rejected", P("dollars", "abc") === null);
 check("empty box is rejected", P("dollars", "") === null);
 check("'2.4M' in a years box is rejected", P("years", "2.4M") === null);
+near("'2.4' in a dollar box means $2.4M, not $2.40", P("dollars", "2.4"), 2.4);
+near("'750' in a dollar box means $750K", P("dollars", "750"), 0.75);
+near("'1,8 mil' (comma as decimal point) -> 1.8", P("dollars", "1,8 mil"), 1.8);
+near("'1,800,000' still -> 1.8", P("dollars", "1,800,000"), 1.8);
+near("'$9,000/mo' monthly -> 0.009", P("monthly", "$9,000/mo"), 0.009);
+near("'5.5' monthly means $5,500", P("monthly", "5.5"), 0.0055);
+near("'$5.2 million' -> 5.2", P("dollars", "$5.2 million"), 5.2);
+check("blank boxes block the AI summary", typeof C.summaryBlocker(new Set(["lotValue"]), new Set()) === "string");
+check("unreadable boxes block the AI summary", typeof C.summaryBlocker(new Set(), new Set(["monthlyCarry"])) === "string");
+check("nothing blank or unreadable -> summary allowed", C.summaryBlocker(new Set(), new Set()) === null);
 
 // 5. Family decision mode.
 r = C.run({});
@@ -84,7 +94,7 @@ check("all-zero ratings don't crash", noWeights.family.every(Number.isFinite));
 const sent = C.roundedForSummary(C.run({}));
 const keys = Object.keys(sent).sort().join(",");
 check("summary payload has only the expected fields",
-  keys === "breakEven,breakEvenGrowthPct,fastSellLater,homeValue,outOfPocket,overrunPct,premiumGrowthPct,returnPct,sellInYears,sellLater,sellNow,situation,slowSellLater,speed", keys);
+  keys === "breakEven,breakEvenGrowthPct,fastSellLater,homeValue,outOfPocket,overrunPct,premiumGrowthPct,priceN,returnPct,sellInYears,sellLater,sellNow,sellNowAtN,situation,slowSellLater,speed", keys);
 check("summary payload is rounded to $50K", Math.abs(sent.sellLater * 20 - Math.round(sent.sellLater * 20)) < 1e-9);
 
 // 7. "When will my rebuild finish?" (log-normal curve, median 600 days, spread 0.4)

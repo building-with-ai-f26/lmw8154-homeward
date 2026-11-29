@@ -1,16 +1,23 @@
 // Instructions for the AI summary, and strict checks on what goes in and comes out.
 // The AI only ever sees rounded numbers (in $ millions) and two labels. No names, no addresses.
 
-const SYSTEM_PROMPT = `You explain a Pacific Palisades homeowner's scenario results in plain, warm, everyday language, after the January 2025 Palisades fire.
+const SYSTEM_PROMPT = `You explain a Pacific Palisades family's results from a rebuild, sell or hold calculator, after the January 2025 Palisades fire. Write in plain, warm, everyday words for a homeowner, not a finance professional.
+
+You get their numbers already worked out, including a fair comparison and a check against the break-even price. Use them; don't redo the math.
+
+Summary (2 or 3 sentences, at most 75 words in total):
+1. If there is a "Check these entries" section, your first sentence says plainly which entries look wrong and that they should re-check them before relying on any of this. Do not draw a conclusion from numbers flagged there.
+2. Otherwise, start with the fair comparison: which path comes out ahead at the same date, and by about how much. Never compare the early-sale amount and the later-sale amount directly; they happen at different times.
+3. Then say whether the recovery pace they picked reaches the break-even price, and what pace it would take.
+Do not add a closing sentence about projections; the page already says that.
+
+Questions: exactly 3, in this order, starting with "CPA:", "Realtor:" and "Insurer:". Each is one sentence of at most 30 words, uses at least one of their figures, and is something only their own advisor could answer. No generic "how would taxes differ" questions.
 
 Rules:
-- Use only the numbers provided. Never invent figures, market data, or facts about the neighborhood.
-- Write dollar amounts like "$3.3M" or "$950K".
-- Do not tell them what to do. Never say they should sell, hold, rebuild or stay. Describe what the numbers show and what the result depends on.
-- No tax, legal or financial advice. Point to questions for a CPA, realtor or insurer instead.
-- These are projections under an assumed recovery speed, not predictions. Say so briefly if it helps.
-- "summary": 2 or 3 short sentences.
-- "questions": 2 or 3 specific questions they could bring to a CPA, realtor or insurer, based on these results.`;
+- Use only the numbers provided. Never invent figures, market data or facts about the neighborhood.
+- Write money exactly as given, like "$3.3M" or "$950K".
+- Never tell them what to do: no "you should", no "the best option", no recommending selling, holding, rebuilding or staying.
+- No tax, legal or financial advice; that's what the questions are for.`;
 
 const RESPONSE_SCHEMA = {
   type: "object",
@@ -24,7 +31,7 @@ const RESPONSE_SCHEMA = {
 
 // Exactly these fields, each a number in a sane range (or one of the allowed labels).
 const NUMBER_FIELDS = {
-  sellInYears: [1, 15], sellNow: [-100, 100], sellLater: [-100, 100], breakEven: [-100, 200],
+  sellInYears: [1, 15], sellNow: [-100, 100], sellNowAtN: [-200, 200], sellLater: [-100, 100], priceN: [0, 300], breakEven: [-100, 200],
   breakEvenGrowthPct: [-100, 100], homeValue: [0, 100], outOfPocket: [0, 100],
   slowSellLater: [-100, 100], fastSellLater: [-100, 100],
   overrunPct: [0, 60], premiumGrowthPct: [0, 50], returnPct: [0, 10],
@@ -50,32 +57,82 @@ function validateNumbers(input) {
 }
 
 const SITUATION_TEXT = {
-  lot: "Their home burned. They are comparing selling the lot now, rebuilding and then selling, and rebuilding and staying.",
-  rebuilding: "They are already rebuilding. They are comparing selling when it is finished, finishing and selling later, and staying.",
-  standing: "Their home survived the fire. They are comparing selling now, holding and selling later, and staying.",
+  lot: { who: "Their home burned and they own the lot.", early: "Selling the lot now", later: "Rebuilding, then selling" },
+  rebuilding: { who: "They are already rebuilding.", early: "Selling as soon as the rebuild is finished", later: "Finishing, then selling later" },
+  standing: { who: "Their home survived the fire.", early: "Selling now", later: "Holding, then selling later" },
 };
+const PACE = { slow: -2, typical: 3, fast: 6 }; // % a year, the calculator's recovery speeds
+
+function m$(v) { // $ millions -> "$3.3M" / "$950K" / "-$1.2M"
+  if (Math.abs(v) < 0.0005) return "$0";
+  const sign = v < 0 ? "-" : "", a = Math.abs(v);
+  return a >= 1 ? `${sign}$${Number(a.toFixed(2))}M` : `${sign}$${Math.round(a * 1000)}K`;
+}
+
+// Things that don't add up. Contradictions can't come from the calculator, so the request is refused.
+function contradictions(n) {
+  const out = [];
+  if (n.slowSellLater > n.fastSellLater + 0.11) out.push("slow recovery beats fast recovery");
+  if (n.sellLater < Math.min(n.slowSellLater, n.fastSellLater) - 0.11 || n.sellLater > Math.max(n.slowSellLater, n.fastSellLater) + 0.11) out.push("the chosen pace is outside the slow-to-fast range");
+  const grow = n.priceN / Math.max(n.homeValue, 0.01);
+  if (grow < Math.pow(0.98, n.sellInYears) * 0.9 || grow > Math.pow(1.06, n.sellInYears) * 1.25 * 1.1) out.push("the projected sale price doesn't follow from the home value");
+  return out;
+}
+// Entries that are possible but probably mistyped. The AI is told to flag them first.
+function warnings(n) {
+  const out = [];
+  if (n.situation === "lot" && n.sellNow < 0.1) out.push(`Selling the lot now nets only ${m$(n.sellNow)}, so the lot value may be missing or mistyped.`);
+  if (n.homeValue < 0.5) out.push(`The home value is ${m$(n.homeValue)}, far below anything in Pacific Palisades.`);
+  if (n.situation !== "standing" && n.outOfPocket > n.homeValue * 0.6) out.push(`Rebuild costs not covered by insurance (${m$(n.outOfPocket)}) are more than half the home's value, so the rebuild cost or insurance entry may be mistyped.`);
+  if (n.breakEvenGrowthPct > 15) out.push(`Breaking even needs values to rise ${n.breakEvenGrowthPct}% a year, far beyond even a fast recovery (6%).`);
+  return out;
+}
+
+// What POST /api/summary does with a request: exact fields only, then a consistency check.
+function prepareSummary(input) {
+  const numbers = validateNumbers(input);
+  if (!numbers) return { status: 400, error: "Those numbers don't look right. Reload the page and try again." };
+  const bad = contradictions(numbers);
+  if (bad.length) return { status: 422, error: "These results contradict each other, so they weren't sent to the AI. Reload the page and try again." };
+  return { numbers, warnings: warnings(numbers) };
+}
 
 function buildUserMessage(n) {
-  return [
-    SITUATION_TEXT[n.situation],
-    `Recovery speed they chose: ${n.speed}. Later sale happens in ${n.sellInYears} years.`,
-    `All money in $ millions, rounded:`,
-    `- Selling early nets ${n.sellNow}.`,
-    `- Selling later nets ${n.sellLater} (slow recovery ${n.slowSellLater}, fast ${n.fastSellLater}).`,
-    `- Break-even sale price for the later sale: ${n.breakEven}, which means values changing about ${n.breakEvenGrowthPct}% a year from the home's value of ${n.homeValue}.`,
-    `- Rebuild costs not covered by insurance: ${n.outOfPocket}.`,
+  const t = SITUATION_TEXT[n.situation];
+  const N = n.sellInYears, diff = n.sellLater - n.sellNowAtN;
+  const ahead = Math.abs(diff) < 0.05 ? "The two come out about even."
+    : `${diff > 0 ? t.later : t.early} comes out ahead by about ${m$(Math.abs(diff))}.`;
+  const gap = n.priceN - n.breakEven;
+  const paceNeeded = n.breakEvenGrowthPct <= PACE.slow ? "even a slow recovery" : n.breakEvenGrowthPct <= PACE.typical ? "a typical recovery or better" : n.breakEvenGrowthPct <= PACE.fast ? "a fast recovery" : "more than even a fast recovery";
+  const lines = [
+    `${t.who} Paths compared: "${t.early}" vs "${t.later}" in ${N} year${N === 1 ? "" : "s"}.`,
+    `Recovery pace they picked: ${n.speed} (${PACE[n.speed] > 0 ? "+" : ""}${PACE[n.speed]}% a year). Paces available: slow -2%, typical +3%, fast +6%.`,
+    "",
+    `Fair comparison at the same date (year ${N}), with money from selling early earning ${n.returnPct}% a year until then:`,
+    `- ${t.early}: ${m$(n.sellNowAtN)} (${m$(n.sellNow)} when it happens)`,
+    `- ${t.later}: ${m$(n.sellLater)} at the ${n.speed} pace (slow ${m$(n.slowSellLater)}, fast ${m$(n.fastSellLater)})`,
+    `- ${ahead}`,
+    "",
+    `Break-even: "${t.later}" beats "${t.early}" only if the home sells for more than ${m$(n.breakEven)} in year ${N}, which takes values changing about ${n.breakEvenGrowthPct}% a year from ${m$(n.homeValue)} (${paceNeeded}).`,
+    `At the ${n.speed} pace the home would sell for about ${m$(n.priceN)}, ${Math.abs(gap) < 0.05 ? "right at" : gap > 0 ? `${m$(gap)} above` : `${m$(-gap)} short of`} the break-even.`,
+    n.situation === "standing" ? "" : n.outOfPocket < 0.0005 ? "Insurance covers the whole rebuild cost, so nothing comes out of pocket." : `Rebuild costs not covered by insurance: ${m$(n.outOfPocket)}.`,
     `Their assumptions: rebuild cost overrun ${n.overrunPct}%, insurance premiums rising ${n.premiumGrowthPct}% a year, sale money earning ${n.returnPct}% a year.`,
-  ].join("\n");
+  ];
+  const w = warnings(n);
+  if (w.length) lines.push("", "Check these entries (they look mistyped):", ...w.map((x) => `- ${x}`));
+  return lines.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
 }
 
 // Keep the AI's answer short and plain text. The page shows it as text, never as HTML.
 function cleanAnswer(a) {
   if (!a || typeof a.summary !== "string" || !Array.isArray(a.questions)) throw new Error("bad answer");
   const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n);
+  // Cut a too-long summary at the end of a sentence, never mid-word.
+  const tidy = (s) => { const t = clip(s, 700); if (t.length < 700) return t; const end = t.lastIndexOf(". "); return end > 200 ? t.slice(0, end + 1) : t; };
   return {
-    summary: clip(a.summary, 700),
-    questions: a.questions.filter((q) => typeof q === "string" && q.trim()).slice(0, 3).map((q) => clip(q, 240)),
+    summary: tidy(a.summary),
+    questions: a.questions.filter((q) => typeof q === "string" && q.trim()).slice(0, 3).map((q) => clip(q, 400)),
   };
 }
 
-module.exports = { SYSTEM_PROMPT, RESPONSE_SCHEMA, validateNumbers, buildUserMessage, cleanAnswer, NUMBER_FIELDS };
+module.exports = { SYSTEM_PROMPT, RESPONSE_SCHEMA, validateNumbers, prepareSummary, warnings, contradictions, buildUserMessage, cleanAnswer, NUMBER_FIELDS };

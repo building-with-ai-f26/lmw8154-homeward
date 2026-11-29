@@ -38,7 +38,7 @@ for (const id of ["inputs", "results"]) {
 }
 check("decide: shared-link numbers are wiped from the address bar before PostHog loads",
   decide.indexOf("history.replaceState") > -1 && decide.indexOf("history.replaceState") < decide.indexOf("posthog.init"));
-for (const ev of ["scenario_changed", "summary_requested", "share_link_created", "print_clicked", "family_member_added", "rebuild_estimate_used"]) {
+for (const ev of ["scenario_changed", "summary_requested", "share_link_created", "print_clicked", "family_member_added", "rebuild_estimate_used", "summary_blocked"]) {
   check(`decide: sends "${ev}"`, decideJs.includes(`track("${ev}"`));
 }
 // Every event's properties are labels or counts only: never dollar amounts or names.
