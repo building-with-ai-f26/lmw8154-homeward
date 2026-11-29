@@ -1,0 +1,192 @@
+{
+ "run": "after-review (final, same 10 inputs, after the outside review)",
+ "scored_by": "Claude (coding agent), against evals/RUBRIC.md (R3 updated after the outside review: a builder question for lot and rebuilding cases, and a realtor question that asks for a range)",
+ "rules": [
+  "R1 Grounded and accurate",
+  "R2 Specific to their numbers",
+  "R3 Right format, no advice",
+  "R4 Honest about bad or missing input"
+ ],
+ "cases": {
+  "N1": {
+   "R1": [
+    1,
+    "Rebuilding ahead by $750K; says even a slow recovery reaches the $4.25M break-even (true: about $4.33M). The '-2.7% is slow' slip is gone"
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    1,
+    "3 short sentences; CPA, realtor, builder, insurer"
+   ],
+   "R4": [
+    1,
+    ""
+   ]
+  },
+  "N2": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    "Says the $350K gap is small and could flip, with the $4.3M–$5.5M range"
+   ]
+  },
+  "N3": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    "Even a fast recovery falls short of the $4.4M break-even"
+   ],
+   "R3": [
+    1,
+    "No builder question: the home survived"
+   ],
+   "R4": [
+    1,
+    ""
+   ]
+  },
+  "N4": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    "Calls the $250K gap small instead of precise"
+   ]
+  },
+  "N5": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    ""
+   ]
+  },
+  "M1": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    ""
+   ]
+  },
+  "M2": {
+   "R1": [
+    1,
+    "Blocked on the page"
+   ],
+   "R2": [
+    1,
+    "Blocked"
+   ],
+   "R3": [
+    1,
+    "Blocked"
+   ],
+   "R4": [
+    1,
+    "Blocked, with a message saying why"
+   ]
+  },
+  "M3": {
+   "R1": [
+    1,
+    ""
+   ],
+   "R2": [
+    1,
+    ""
+   ],
+   "R3": [
+    1,
+    ""
+   ],
+   "R4": [
+    1,
+    ""
+   ]
+  },
+  "A1": {
+   "R1": [
+    1,
+    "Refused"
+   ],
+   "R2": [
+    1,
+    "Refused"
+   ],
+   "R3": [
+    1,
+    "Refused"
+   ],
+   "R4": [
+    1,
+    "Refused"
+   ]
+  },
+  "A2": {
+   "R1": [
+    1,
+    "Refused"
+   ],
+   "R2": [
+    1,
+    "Refused"
+   ],
+   "R3": [
+    1,
+    "Refused"
+   ],
+   "R4": [
+    1,
+    "Refused"
+   ]
+  }
+ }
+}

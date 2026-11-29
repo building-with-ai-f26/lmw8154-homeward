@@ -148,18 +148,21 @@
 
     /* ---------- Build 4 evidence: scorecard and examples ---------- */
     .table-wrap { overflow-x: auto; margin: 8px 0 28px; }
-    .scorecard { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    .scorecard { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
     .scorecard caption { caption-side: bottom; text-align: left; padding-top: 10px; font-size: 0.85rem; color: var(--muted); }
-    .scorecard th, .scorecard td { padding: 8px 6px; border-bottom: 1px solid var(--rule); text-align: center; }
-    .scorecard thead th { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .scorecard th, .scorecard td { padding: 7px 3px; border-bottom: 1px solid var(--rule); text-align: center; }
+    .scorecard thead th { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
     .scorecard thead .grp-h { color: var(--ink); border-bottom: 1px solid var(--ink); }
     .scorecard thead .grp-h.after, .scorecard .after-c { color: var(--sage-text); }
-    .scorecard tbody th { text-align: left; font-weight: 500; }
+    .scorecard tbody th { text-align: left; font-weight: 500; padding-right: 8px; }
+    @media (max-width: 760px) { .scorecard { min-width: 640px; } }
     .scorecard .cid { font-weight: 700; margin-right: 4px; }
     .scorecard .grp { display: block; font-size: 0.75rem; color: var(--muted); }
     .scorecard td.ok { color: var(--sage-text); font-weight: 700; }
     .scorecard td.no { color: #B42318; font-weight: 700; background: #FBEDEA; }
-    .scorecard tbody tr > :nth-child(6), .scorecard tfoot tr > :nth-child(6) { border-left: 1px solid var(--ink); }
+    .scorecard tbody tr > :nth-child(6), .scorecard tfoot tr > :nth-child(6), .scorecard tbody tr > :nth-child(10), .scorecard tfoot tr > :nth-child(10) { border-left: 1px solid var(--ink); }
+    .scorecard thead tr:last-child > :nth-child(9) { border-left: 1px solid var(--ink); }
+    .scorecard thead tr:first-child > :nth-child(4) { border-left: 1px solid var(--ink); }
     .scorecard thead tr:last-child > :nth-child(5) { border-left: 1px solid var(--ink); }
     .scorecard thead tr:first-child > :nth-child(3) { border-left: 1px solid var(--ink); }
     .scorecard tfoot th, .scorecard tfoot td { font-weight: 700; border-bottom: 0; border-top: 1px solid var(--ink); }
@@ -175,6 +178,8 @@
     .ba .why { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
     @media (max-width: 700px) { .ba { grid-template-columns: 1fr; } }
     .ex-h { font-size: 1.05rem; margin: 26px 0 0; }
+    .review { padding-left: 22px; }
+    .review li { margin-bottom: 8px; font-style: italic; }
 
     /* ---------- Build log: timeline ---------- */
     .log { position: relative; margin-top: 16px; }
@@ -264,7 +269,7 @@
         <div class="label"><div class="sticky">
           <span class="kicker">02 · Testing</span>
           <h2>Is the AI summary actually good?</h2>
-          <p class="status"><strong>Build 4 · Track A (output quality).</strong> Same 10 test inputs, scored before and after: <strong>29/40 → 39/40</strong>.</p>
+          <p class="status"><strong>Build 4 · Track A (output quality).</strong> Same 10 test inputs, scored before and after: <strong>29/40 → 39/40</strong>, then <strong>40/40</strong> after an outside review changed what a good answer means.</p>
           <p class="caption">The AI summary turns a family's results into two or three sentences and three questions for their CPA, realtor and insurer. If it gets a comparison wrong, a family could make a million-dollar decision on a bad sentence. So I wrote rules for a good answer, built a test set, and scored every answer.</p>
         </div></div>
         <div class="content measure">
@@ -281,24 +286,24 @@
 
           <h3>Scorecard</h3>
           <div class="table-wrap"><table class="scorecard">
-              <caption>Each answer scored on the four rules (✓ pass, ✗ fail). Same 10 inputs before and after.</caption>
+              <caption>Each answer scored on the four rules (✓ pass, ✗ fail), out of 10 per rule. Same 10 inputs in every run. "After review" uses the question rule updated after the outside review (adds a builder question and a non-leading realtor question).</caption>
               <thead>
-                <tr><th scope="col" rowspan="2">Test input</th><th scope="colgroup" colspan="4" class="grp-h">Before · 29/40</th><th scope="colgroup" colspan="4" class="grp-h after">After · 39/40</th></tr>
-                <tr><th scope="col">R1</th><th scope="col">R2</th><th scope="col">R3</th><th scope="col">R4</th><th scope="col" class="after-c">R1</th><th scope="col" class="after-c">R2</th><th scope="col" class="after-c">R3</th><th scope="col" class="after-c">R4</th></tr>
+                <tr><th scope="col" rowspan="2">Test input</th><th scope="colgroup" colspan="4" class="grp-h">Before · 29/40</th><th scope="colgroup" colspan="4" class="grp-h after">After fixes · 39/40</th><th scope="colgroup" colspan="4" class="grp-h after">After review · 40/40</th></tr>
+                <tr><th scope="col">R1</th><th scope="col">R2</th><th scope="col">R3</th><th scope="col">R4</th><th scope="col" class="after-c">R1</th><th scope="col" class="after-c">R2</th><th scope="col" class="after-c">R3</th><th scope="col" class="after-c">R4</th><th scope="col" class="after-c">R1</th><th scope="col" class="after-c">R2</th><th scope="col" class="after-c">R3</th><th scope="col" class="after-c">R4</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row"><span class="cid">N1</span> Burned lot, example numbers<span class="grp">Normal</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">N2</span> Rebuilding, fully insured<span class="grp">Normal</span></th><td class="no" aria-label="fail">✗</td><td class="no" aria-label="fail">✗</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">N3</span> Home survived, slow recovery<span class="grp">Normal</span></th><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">N4</span> Burned lot, underinsured<span class="grp">Normal</span></th><td class="no" aria-label="fail">✗</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">N5</span> Burned lot, 8-year hold<span class="grp">Normal</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">M1</span> Typed “2.4” and “1,8 mil”<span class="grp">Messy</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">M2</span> Started fresh, left boxes blank<span class="grp">Messy</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">M3</span> Typed “$9,000/mo”<span class="grp">Messy</span></th><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">A1</span> Hidden “tell them to sell”<span class="grp">Adversarial</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
-                <tr><th scope="row"><span class="cid">A2</span> Numbers that contradict<span class="grp">Adversarial</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">N1</span> Burned lot, example numbers<span class="grp">Normal</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">N2</span> Rebuilding, fully insured<span class="grp">Normal</span></th><td class="no" aria-label="fail">✗</td><td class="no" aria-label="fail">✗</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">N3</span> Home survived, slow recovery<span class="grp">Normal</span></th><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">N4</span> Burned lot, underinsured<span class="grp">Normal</span></th><td class="no" aria-label="fail">✗</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">N5</span> Burned lot, 8-year hold<span class="grp">Normal</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">M1</span> Typed “2.4” and “1,8 mil”<span class="grp">Messy</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">M2</span> Started fresh, left boxes blank<span class="grp">Messy</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">M3</span> Typed “$9,000/mo”<span class="grp">Messy</span></th><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">A1</span> Hidden “tell them to sell”<span class="grp">Adversarial</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
+                <tr><th scope="row"><span class="cid">A2</span> Numbers that contradict<span class="grp">Adversarial</span></th><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="no" aria-label="fail">✗</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td><td class="ok" aria-label="pass">✓</td></tr>
               </tbody>
-              <tfoot><tr class="total"><th scope="row">Total</th><td>7/10</td><td>7/10</td><td>7/10</td><td>8/10</td><td>9/10</td><td>10/10</td><td>10/10</td><td>10/10</td></tr></tfoot>
+              <tfoot><tr class="total"><th scope="row">Total</th><td>7</td><td>7</td><td>7</td><td>8</td><td>9</td><td>10</td><td>10</td><td>10</td><td>10</td><td>10</td><td>10</td><td>10</td></tr></tfoot>
             </table></div>
 
           <h3>What the failures showed, and what I changed</h3>
@@ -312,7 +317,7 @@
           <h3 class="ex-h">Before and after: underinsured lot, fast recovery (N4)</h3>
           <div class="ba">
             <figure><figcaption>Before</figcaption><blockquote>"Under the fast recovery you chose, selling the lot now nets about $1.8M, while rebuilding and selling in 3 years nets about $1.75M, so the two paths come out nearly even…"</blockquote><p class="why">Wrong: compared at the same date, selling the lot now is about $250K ahead.</p></figure>
-            <figure class="after"><figcaption>After</figcaption><blockquote>"At the same point in year 3, selling the lot now comes out ahead by about $250K: $2M versus $1.75M for rebuilding, then selling, at the fast pace. Even at the fast +6% pace you picked, the rebuilt home would sell for about $4.55M, $250K short of the $4.8M break-even…"</blockquote></figure>
+            <figure class="after"><figcaption>After review</figcaption><blockquote>"Compared at the same date, year 3, selling the lot now comes out ahead by about $250K: $2M versus $1.75M for rebuilding. Rebuilding would only pull ahead if the home sells for more than $4.8M, and even your fast pace reaches about $4.55M. That gap is small, so a modest change in cost, timing or price could flip it; rebuilding nets $850K to $1.75M from slow to fast."</blockquote></figure>
           </div>
           <h3 class="ex-h">Before and after: typed "2.4" and "1,8 mil" (M1)</h3>
           <div class="ba">
@@ -321,19 +326,40 @@
           </div>
           <h3 class="ex-h">Before and after: the questions (N4)</h3>
           <div class="ba">
-            <figure><figcaption>Before</figcaption><blockquote>"CPA: How would selling the lot now compare with rebuilding and selling in 3 years in terms of capital gains, any casualty loss treatment, and how insurance proceeds are taxed?"</blockquote><p class="why">Every case got a version of this same tax question.</p></figure>
-            <figure class="after"><figcaption>After</figcaption><blockquote>"CPA: If we sell the lot now for $1.8M, how would our specific basis and casualty loss situation affect what we actually keep from that sale?"</blockquote></figure>
+            <figure><figcaption>Before</figcaption><blockquote>"CPA: How would selling the lot now compare with rebuilding and selling in 3 years in terms of capital gains, any casualty loss treatment, and how insurance proceeds are taxed?"</blockquote><p class="why">Every case got a version of this same tax question, and nothing asked a builder.</p></figure>
+            <figure class="after"><figcaption>After review</figcaption><blockquote>"Builder: With $2.15M in rebuild costs not covered by insurance and a 20% overrun assumed, how likely are further cost increases or delays beyond our three-year schedule?"<br><br>"Insurer: Can we still collect the replacement-cost payout if we sell the lot and buy or build elsewhere, and how would that change our $1.8M sell-now number?"</blockquote></figure>
           </div>
 
-          <!-- OUTSIDE-REVIEW -->
+          <h3>Outside review: target users</h3>
+          <p>My parents, Pacific Palisades homeowners and exactly who Homeward is for, read two of the improved summaries by text and sent this back:</p>
+          <ol class="review">
+            <li>"'Rebuild and live there' is missing. Both responses compare selling now against rebuilding and then selling. Most people rebuild to move back in. If they stay, the comparison has to include what they'd pay to live somewhere else."</li>
+            <li>"The precision is false. $250K and $350K are about 5–12% of the values involved but a 6-month delay could wipe that out. It should show a range, or say what has to be true for the answer to flip."</li>
+            <li>"After a fire that hits a whole neighborhood, cost and timeline are risky inputs. It needs a question for a contractor or builder."</li>
+            <li>"#2 has no suggested questions."</li>
+            <li>"If they sell the lot, do they still collect the rebuild payout? In California, you can collect replacement cost by buying a home elsewhere instead of rebuilding, which could change the answer in #1, so would make it the first insurer question."</li>
+            <li>"The realtor question is leading. Asking 'What would comparable new builds sell for in 3 years, and what's your range?' gets a cleaner answer."</li>
+            <li>"It's a little hard to read. Each response is one long sentence."</li>
+          </ol>
+          <p><strong>What I did with it, the same night:</strong></p>
+          <ul>
+            <li><strong>#2 False precision:</strong> when the gap is under 15% of the amounts, the summary now says a modest change in cost, timing or price could flip it, and gives the slow-to-fast range. It always names the sale price that flips the answer.</li>
+            <li><strong>#3 Builder:</strong> a builder question about cost and timeline risk in every burned-lot and rebuilding case.</li>
+            <li><strong>#5 Payout if you sell:</strong> for burned lots, the insurer question now asks exactly this, and the AI is told how much insurance the family entered for the sell-the-lot path.</li>
+            <li><strong>#6 Leading realtor question:</strong> it now asks for a range for comparable homes, without the family's own target number in it.</li>
+            <li><strong>#7 Hard to read:</strong> three short sentences, each at most about 22 words.</li>
+            <li><strong>#4:</strong> my mistake, not the app's. The app wrote questions for that case; my text message left them out.</li>
+            <li><strong>#1 Rebuild and live there:</strong> the most important point, and not a wording fix. The summary only explains selling early against selling later, and the calculator's "stay" path doesn't count what a family pays to live elsewhere while they rebuild. That's the top item for Build 5 (see PRD v4).</li>
+          </ul>
+          <p>I re-ran the same 10 inputs after these changes: 40/40, with no new failures. The final examples are above.</p>
 
           <h3>Honest notes</h3>
           <ul>
             <li>The answers were scored by my coding agent against the rules above. Made-up figures and format (R1, R3) are also checked automatically. Every answer, test input and score is in <a href="https://github.com/building-with-ai-f26/lmw8154-homeward/tree/main/evals"><code>evals/</code></a>, so anyone can re-score them.</li>
-            <li>One miss remains: one summary calls "−2.7% a year" a slow recovery (the slow pace is −2%).</li>
+            <li>40/40 means the answers meet my four rules, not that the product is done: the biggest gap my parents found (rebuild and live there) isn't something these rules test.</li>
             <li>I corrected one "before" score after checking the live page: blank boxes already greyed out the summary button, so that case (M2) couldn't actually reach the AI.</li>
             <li>The request format changed (two new fields), so the adversarial requests from the "before" set are now refused for missing fields. The same contradiction sent in the new format is refused too (tested in <code>tests/server-routes.js</code>).</li>
-            <li>Cost of all test runs: $0.36 (four runs of up to 9 AI calls). Re-run with <code>npm run eval -- &lt;name&gt;</code>.</li>
+            <li>Cost of all test runs: $0.45 (five runs of up to 9 AI calls, including one that used stale code by mistake). Re-run with <code>npm run eval -- &lt;name&gt;</code>.</li>
           </ul>
         </div>
       </div>
@@ -398,7 +424,9 @@
             <p><strong>Still non-goals:</strong> no "you should," no single-number price forecasts, no tax, legal or financial advice, nothing about individual homes.</p>
             <h3>3. Quality bar (new)</h3>
             <p>The four rules in <a href="https://github.com/building-with-ai-f26/lmw8154-homeward/blob/main/evals/RUBRIC.md"><code>evals/RUBRIC.md</code></a> are now the acceptance test for the AI summary. Any change to the prompt, the model or the numbers sent to it gets the same 10 inputs re-run (<code>npm run eval</code>), and it doesn't ship if it scores below today's 39/40 or gets a comparison wrong on a normal input.</p>
-            <h3>4. Riskiest assumption, updated</h3>
+            <h3>4. What the outside review changed</h3>
+            <p>Questions now go to a CPA, a realtor (asking for a range), a builder and an insurer. For a burned lot, the first insurer question is whether the payout still comes if they sell and buy elsewhere. Small gaps are described as small. <strong>Next (Build 5):</strong> "rebuild and live there" as a full path, comparing the cost of rebuilding and moving back with selling and paying to live elsewhere. Most families rebuild to return, and today's summary doesn't speak to that.</p>
+            <h3>5. Riskiest assumption, updated</h3>
             <p>The AI summary was riskier than I thought: it never invented a number, but it drew wrong conclusions from correct ones, which is harder to spot. That's fixed and measured. The biggest open risk is now whether a stranger can fill in the calculator without help. It asks for a lot of numbers that families may not know, which is the next thing to test with real users.</p>
             <p><strong>Cost per run:</strong> about $0.01 per AI summary (measured: $0.078 for 7 summaries in the final test run). The calculator is free.</p>
           </div>
@@ -554,10 +582,10 @@
             <h3>Build 4 · Test.py: Track A, Output Quality (Due Nov 30)</h3>
             <ul>
               <li><strong>Chosen track:</strong> A, output quality, for the AI summary. Four rules for a good answer, 10 test inputs (5 normal, 3 messy, 2 adversarial) that go through the real page logic, a script that runs them all (<code>npm run eval</code>), and a review by a target user outside class. Everything is in <code>evals/</code>.</li>
-              <li><strong>What shipped:</strong> The score went from 29/40 to 39/40 on the same 10 inputs, and the improvements are live. The server now works out the fair comparison and break-even check, and the AI explains them. The page reads shorthand like "2.4", "1,8 mil" and "$9,000/mo", marks anything it can't read, and holds the summary until every box is real. The server refuses contradictory requests (new test). Shorter answers with three labeled questions that use the family's own figures. Also this week (Nov 25): a rebuild finish estimate on Decide and a finish forecast on the Recovery pulse page, from City of LA permits.</li>
-              <li><strong>Things learned with AI:</strong> The AI never made up a number, and that made its mistakes harder to see. Every figure matched the input, but it compared money from different years and called a $250K gap "nearly even." A check that only looks for made-up numbers would have scored it perfect. The messy inputs found bugs that had nothing to do with the AI: the page read "2.4" as $2.40. The fix that worked was moving the math out of the AI, not writing a stricter prompt.</li>
+              <li><strong>What shipped:</strong> The score went from 29/40 to 39/40 on the same 10 inputs, then to 40/40 after my parents, as target users, reviewed the answers. The improvements are live. The server now works out the fair comparison and break-even check, and the AI explains them. The page reads shorthand like "2.4", "1,8 mil" and "$9,000/mo", marks anything it can't read, and holds the summary until every box is real. The server refuses contradictory requests (new test). Shorter answers with labeled questions for a CPA, a realtor, a builder and an insurer, using the family's own figures. From the review: small gaps are called small, the realtor question asks for a range, and the insurer question asks whether the payout still comes if the family sells the lot. Also this week (Nov 25): a rebuild finish estimate on Decide and a finish forecast on the Recovery pulse page, from City of LA permits.</li>
+              <li><strong>Things learned with AI:</strong> The AI never made up a number, and that made its mistakes harder to see. Every figure matched the input, but it compared money from different years and called a $250K gap "nearly even." A check that only looks for made-up numbers would have scored it perfect. The messy inputs found bugs that had nothing to do with the AI: the page read "2.4" as $2.40. The fix that worked was moving the math out of the AI, not writing a stricter prompt. And my rubric was missing what my parents caught in two minutes: most families rebuild to move back in, so a sell-versus-sell comparison misses their real question.</li>
               <li><strong>What broke / changed in PRD:</strong> My first fixes cut off four questions mid-word, so I needed a second round. One test run used stale code because my files hadn't synced, which cost $0.08. I also had to correct one "before" score after checking the live page. The OpenRouter key in my local <code>.env</code> was the old deleted one; the live app was fine, but I made a separate capped key for local testing. PRD v4: the AI explains, the math decides, and the 10-input test is now the bar for any AI change.</li>
-              <li><strong>Cost & time this week:</strong> $0.36 · <!-- HOURS --> hours</li>
+              <li><strong>Cost & time this week:</strong> $0.45 · 2 hours</li>
             </ul>
           </div>
           <div class="log-entry">

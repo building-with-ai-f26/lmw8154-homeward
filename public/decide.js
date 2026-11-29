@@ -485,7 +485,7 @@
       if (!res.ok) throw new Error(body.error || "Something went wrong. Try again in a minute.");
       out.replaceChildren();
       const p = document.createElement("p"); p.className = "ai-text"; p.textContent = body.summary;
-      const h = document.createElement("p"); h.className = "small-caps"; h.style.margin = "4px 0 6px"; h.textContent = "Questions for your CPA or realtor";
+      const h = document.createElement("p"); h.className = "small-caps"; h.style.margin = "4px 0 6px"; h.textContent = "Questions to bring to your advisors";
       const ul = document.createElement("ul"); ul.className = "ai-list";
       (body.questions || []).forEach((q) => { const li = document.createElement("li"); li.textContent = q; ul.append(li); });
       out.append(p, h, ul);

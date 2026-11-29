@@ -94,7 +94,7 @@ check("all-zero ratings don't crash", noWeights.family.every(Number.isFinite));
 const sent = C.roundedForSummary(C.run({}));
 const keys = Object.keys(sent).sort().join(",");
 check("summary payload has only the expected fields",
-  keys === "breakEven,breakEvenGrowthPct,fastSellLater,homeValue,outOfPocket,overrunPct,premiumGrowthPct,priceN,returnPct,sellInYears,sellLater,sellNow,sellNowAtN,situation,slowSellLater,speed", keys);
+  keys === "breakEven,breakEvenGrowthPct,fastSellLater,homeValue,insuranceIfSell,outOfPocket,overrunPct,premiumGrowthPct,priceN,returnPct,sellInYears,sellLater,sellNow,sellNowAtN,situation,slowSellLater,speed", keys);
 check("summary payload is rounded to $50K", Math.abs(sent.sellLater * 20 - Math.round(sent.sellLater * 20)) < 1e-9);
 
 // 7. "When will my rebuild finish?" (log-normal curve, median 600 days, spread 0.4)

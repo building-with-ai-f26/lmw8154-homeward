@@ -2,7 +2,7 @@
 //   Rule 1 (grounded): every dollar amount and percent in the answer traces to the numbers sent.
 //   Rule 3 (format, no advice): 2-3 sentence summary, 2-3 questions, no "you should sell".
 
-const MONEY_FIELDS = ["sellNow", "sellLater", "breakEven", "homeValue", "outOfPocket", "slowSellLater", "fastSellLater",
+const MONEY_FIELDS = ["insuranceIfSell", "sellNow", "sellLater", "breakEven", "homeValue", "outOfPocket", "slowSellLater", "fastSellLater",
   "sellNowAtN", "priceN", "stayValue", "growthPct"];
 const PCT_FIELDS = ["breakEvenGrowthPct", "overrunPct", "premiumGrowthPct", "returnPct", "growthPct"];
 
@@ -51,7 +51,7 @@ function format(answer) {
   const n = sentences(answer.summary);
   if (n < 2 || n > 3) notes.push(`summary has ${n} sentences`);
   const q = (answer.questions || []).length;
-  if (q < 2 || q > 3) notes.push(`${q} questions`);
+  if (q < 3 || q > 4) notes.push(`${q} questions`);
   const text = [answer.summary, ...(answer.questions || [])].join(" ");
   const cut = [answer.summary, ...(answer.questions || [])].filter((x) => !/[.?!)"”]\s*$/.test(String(x).trim()));
   if (cut.length) notes.push(`${cut.length} cut off mid-sentence`);

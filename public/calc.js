@@ -266,7 +266,7 @@
     const r = (v) => Math.round(v * 20) / 20; // nearest $50K
     return {
       situation: s.situation, speed: s.speed, sellInYears: s.sellInYears,
-      sellNow: r(c.sellNow), sellNowAtN: r(c.sellNowAtN), sellLater: r(c.sellLater), priceN: r(c.priceN), breakEven: r(c.breakEven),
+      sellNow: r(c.sellNow), sellNowAtN: r(c.sellNowAtN), insuranceIfSell: r(s.insuranceIfSell), sellLater: r(c.sellLater), priceN: r(c.priceN), breakEven: r(c.breakEven),
       breakEvenGrowthPct: Math.round(c.breakEvenGrowthPct * 10) / 10,
       homeValue: r(s.homeValue), outOfPocket: r(c.outOfPocket),
       slowSellLater: r(result.scenarios.slow.sellLater), fastSellLater: r(result.scenarios.fast.sellLater),
