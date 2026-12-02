@@ -116,7 +116,7 @@ async function sendFile(res, file) {
     throw err;
   }
   const type = TYPES[path.extname(file)] || "application/octet-stream";
-  res.writeHead(200, Object.assign(baseHeaders(type), { "Cache-Control": type.startsWith("text/html") ? "no-cache" : "public, max-age=3600" }));
+  res.writeHead(200, Object.assign(baseHeaders(type), { "Cache-Control": /^(text\/html|text\/css|text\/javascript|application\/javascript|application\/json)/.test(type) ? "no-cache" : "public, max-age=3600" }));
   res.end(body);
 }
 
