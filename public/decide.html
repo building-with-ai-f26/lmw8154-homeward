@@ -56,33 +56,47 @@
           <button type="button" class="app-btn ghost small" id="fresh-btn">Use my own numbers</button>
           <button type="button" class="link-btn" id="reset-btn">Reset to examples</button>
         </div>
-        <p class="fine" style="margin: 8px 0 0">Type amounts any way you like: 2,400,000, 2.4M or 750K.</p>
+        <p class="fine" style="margin: 8px 0 0">Four short steps. Results update as you go. Type amounts any way you like: 2,400,000, 2.4M or 750K.</p>
 
-        <fieldset class="field-set">
-          <legend>Your property today</legend>
+        <div id="money-fields" class="steps">
+        <section class="step" data-step="1">
+          <h3 class="step-h"><button type="button" class="step-toggle" id="step-1-btn" aria-expanded="false" aria-controls="step-1-body"><span class="step-n" aria-hidden="true">1</span><span class="step-text"><span class="step-t">Your property</span><span class="step-sum" id="step-1-sum"></span></span><span class="step-flag" id="step-1-flag" hidden></span></button></h3>
+          <div class="step-body" id="step-1-body" role="region" aria-labelledby="step-1-btn" hidden>
+            <fieldset class="field-set step-field">
+          <legend class="sr-only">Your property today</legend>
           <div class="segmented" id="situation">
             <label><input type="radio" name="situation" value="lot" checked /><span>Burned lot</span></label>
             <label><input type="radio" name="situation" value="rebuilding" /><span>Rebuilding</span></label>
             <label><input type="radio" name="situation" value="standing" /><span>Home survived</span></label>
           </div>
         </fieldset>
-
-        <div id="money-fields">
-          <label class="money-field" data-for="lot"><span>Lot value today<span class="hint">What the empty lot would sell for</span></span>
+            <button type="button" class="app-btn ghost small step-next no-print" data-next="2">Next: Values and insurance</button>
+          </div>
+        </section>
+        <section class="step" data-step="2">
+          <h3 class="step-h"><button type="button" class="step-toggle" id="step-2-btn" aria-expanded="false" aria-controls="step-2-body"><span class="step-n" aria-hidden="true">2</span><span class="step-text"><span class="step-t">Values and insurance</span><span class="step-sum" id="step-2-sum"></span></span><span class="step-flag" id="step-2-flag" hidden></span></button></h3>
+          <div class="step-body" id="step-2-body" role="region" aria-labelledby="step-2-btn" hidden>
+            <label class="money-field" data-for="lot"><span>Lot value today<span class="hint">What the empty lot would sell for</span></span>
             <input name="lotValue" data-kind="dollars" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding"><span>Home value once rebuilt<span class="hint">In today's dollars</span></span>
+            <label class="money-field" data-for="lot rebuilding"><span>Home value once rebuilt<span class="hint">In today's dollars</span></span>
             <input name="homeValue" data-kind="dollars" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="standing"><span>Home value today</span>
+            <label class="money-field" data-for="standing"><span>Home value today</span>
             <input name="homeValueStanding" data-kind="dollars" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding"><span>Rebuild cost still to pay</span>
+            <label class="money-field" data-for="lot rebuilding"><span>Rebuild cost still to pay</span>
             <input name="rebuildCostLeft" data-kind="dollars" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding"><span>Insurance money still coming<span class="hint">For the rebuild</span></span>
+            <label class="money-field" data-for="lot rebuilding"><span>Insurance money still coming<span class="hint">For the rebuild</span></span>
             <input name="insuranceLeft" data-kind="dollars" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot"><span>Insurance you'd keep if you sell<span class="hint">Depends on your policy. Ask your insurer.</span></span>
+            <label class="money-field" data-for="lot"><span>Insurance you'd keep if you sell<span class="hint">Depends on your policy. Ask your insurer.</span></span>
             <input name="insuranceIfSell" data-kind="dollars" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding"><span>Years until the rebuild is done</span>
+            <button type="button" class="app-btn ghost small step-next no-print" data-next="3">Next: Timing and monthly costs</button>
+          </div>
+        </section>
+        <section class="step" data-step="3">
+          <h3 class="step-h"><button type="button" class="step-toggle" id="step-3-btn" aria-expanded="false" aria-controls="step-3-body"><span class="step-n" aria-hidden="true">3</span><span class="step-text"><span class="step-t">Timing and monthly costs</span><span class="step-sum" id="step-3-sum"></span></span><span class="step-flag" id="step-3-flag" hidden></span></button></h3>
+          <div class="step-body" id="step-3-body" role="region" aria-labelledby="step-3-btn" hidden>
+            <label class="money-field" data-for="lot rebuilding"><span>Years until the rebuild is done</span>
             <input name="yearsToRebuild" data-kind="years" inputmode="numeric" autocomplete="off" /></label>
-          <details class="estimate" id="estimate" data-for="lot rebuilding">
+            <details class="estimate" id="estimate" data-for="lot rebuilding">
             <summary>Not sure? Estimate it from your permit date</summary>
             <div class="est-body">
               <div class="est-row">
@@ -103,19 +117,19 @@
               <p class="fine" id="est-note"></p>
             </div>
           </details>
-          <label class="money-field" data-for="lot rebuilding standing"><span>Monthly costs<span class="hint">Mortgage, property tax, HOA, upkeep</span></span>
+            <label class="money-field" data-for="lot rebuilding standing"><span>Monthly costs<span class="hint">Mortgage, property tax, HOA, upkeep</span></span>
             <input name="monthlyCarry" data-kind="monthly" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding standing"><span>Monthly home insurance</span>
+            <label class="money-field" data-for="lot rebuilding standing"><span>Monthly home insurance</span>
             <input name="monthlyInsurance" data-kind="monthly" inputmode="text" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding standing"><span>Sell later, in how many years</span>
+            <label class="money-field" data-for="lot rebuilding standing"><span>Sell later, in how many years</span>
             <input name="sellInYears" data-kind="years" inputmode="numeric" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding standing"><span>Selling costs<span class="hint">Agent fees and closing</span></span>
-            <input name="sellingCostPct" data-kind="percent" inputmode="decimal" autocomplete="off" /></label>
-          <label class="money-field" data-for="lot rebuilding standing"><span>What sale money could earn<span class="hint">Per year, if you sell</span></span>
-            <input name="returnPct" data-kind="percent" inputmode="decimal" autocomplete="off" /></label>
-        </div>
-
-        <fieldset class="field-set">
+            <button type="button" class="app-btn ghost small step-next no-print" data-next="4">Next: Recovery and assumptions</button>
+          </div>
+        </section>
+        <section class="step" data-step="4">
+          <h3 class="step-h"><button type="button" class="step-toggle" id="step-4-btn" aria-expanded="false" aria-controls="step-4-body"><span class="step-n" aria-hidden="true">4</span><span class="step-text"><span class="step-t">Recovery and assumptions</span><span class="step-sum" id="step-4-sum"></span></span><span class="step-flag" id="step-4-flag" hidden></span></button></h3>
+          <div class="step-body" id="step-4-body" role="region" aria-labelledby="step-4-btn" hidden>
+            <fieldset class="field-set step-field">
           <legend>How fast does the neighborhood recover?</legend>
           <div class="segmented" id="speed">
             <label><input type="radio" name="speed" value="slow" /><span>Slow</span></label>
@@ -125,14 +139,21 @@
           <p class="speed-note" id="speed-note"></p>
           <p class="speed-data" id="speed-data" hidden></p>
         </fieldset>
-
-        <div id="sliders">
+            <label class="money-field" data-for="lot rebuilding standing"><span>Selling costs<span class="hint">Agent fees and closing</span></span>
+            <input name="sellingCostPct" data-kind="percent" inputmode="decimal" autocomplete="off" /></label>
+            <label class="money-field" data-for="lot rebuilding standing"><span>What sale money could earn<span class="hint">Per year, if you sell</span></span>
+            <input name="returnPct" data-kind="percent" inputmode="decimal" autocomplete="off" /></label>
+            <div id="sliders">
           <label class="slider" data-for="lot rebuilding"><span class="row">Rebuild cost overrun <output id="o-overrunPct"></output></span>
             <input type="range" name="overrunPct" min="0" max="60" step="5" /></label>
           <label class="slider"><span class="row">Insurance premium growth <output id="o-premiumGrowthPct"></output></span>
             <input type="range" name="premiumGrowthPct" min="0" max="50" step="5" /></label>
           <label class="slider" data-for="lot rebuilding"><span class="row">Premium for homes built to new fire codes <output id="o-newCodePremiumPct"></output></span>
             <input type="range" name="newCodePremiumPct" min="0" max="25" step="1" /></label>
+        </div>
+            <button type="button" class="app-btn ghost small step-next no-print" data-next="done">Done: see your results</button>
+          </div>
+        </section>
         </div>
         <p class="fine" style="margin-top: 18px">Leaves out rent or living costs that happen on every path.</p>
       </form>
@@ -179,16 +200,16 @@
           </section>
         </div>
 
-        <section class="family" aria-labelledby="fam-h">
-          <div class="figure-head" style="border: 0; padding: 0">
-            <h2 id="fam-h" class="small-caps" style="margin: 0">Family decision mode</h2>
-            <span class="fine">Each person rates what matters, 0 to 5</span>
-          </div>
+        <details class="family" id="family">
+          <summary class="figure-head" style="border: 0; padding: 0">
+            <h2 id="fam-h" class="small-caps" style="margin: 0">Deciding as a family?</h2>
+            <span class="fine">Compare what matters to each person, 0 to 5</span>
+          </summary>
           <div class="family-people" id="people"></div>
           <button type="button" class="app-btn ghost no-print" id="add-person">Add a family member</button>
           <div class="fit-bars" id="fit-bars" style="margin-top: 22px"></div>
           <p class="fine" id="fit-note"></p>
-        </section>
+        </details>
 
         <div class="panel-row">
           <section aria-labelledby="ai-h">

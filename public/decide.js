@@ -123,6 +123,7 @@
     form.querySelectorAll("[data-for]").forEach((el) => { el.hidden = !el.dataset.for.split(" ").includes(state.situation); });
     $("example-tag").textContent = edited ? "Your numbers · saved on this device" : "Example numbers · tap any box to edit";
     updateWaiting();
+    updateSteps();
   }
 
   // ---------- Animated numbers ----------
@@ -409,13 +410,14 @@
         if (t.value.trim()) unreadable.add(key);
         else { unreadable.delete(key); blanks.add(key); t.closest(".money-field").classList.add("needs"); updateWaiting(); }
         markUnreadable(t, unreadable.has(key));
+        updateSteps();
         return;
       }
       if (wasBad) { unreadable.delete(key); markUnreadable(t, false); }
       state[key] = v;
       if (blanks.delete(fieldKey(t))) { t.closest(".money-field").classList.remove("needs"); updateWaiting(); }
       edited = true;
-      render(); remember(); // the calculator caps out-of-range numbers itself
+      render(); remember(); updateSteps(); // the calculator caps out-of-range numbers itself
     }
   });
   // When a box loses focus, show the number the calculator actually used (capped, rounded).
@@ -436,14 +438,83 @@
     track("family_member_added", { people: people.length });
   });
 
+  // ---------- Guided steps (Build 5: the inputs were too much at once) ----------
+  // Four short steps, one open at a time. A closed step shows a one-line summary of
+  // what's in it, and a flag when a box in it still needs filling in.
+  // Function declarations, so fillForm can use them before this point in the file runs.
+  function steps() { return [1, 2, 3, 4]; }
+  function stepKeys(n) {
+    return [...$(`step-${n}-body`).querySelectorAll("input[data-kind]")]
+      .filter((inp) => !inp.closest("[data-for]").hidden).map(fieldKey);
+  }
+  function short$(m) { return m >= 1 ? "$" + Number(m.toFixed(2)) + "M" : "$" + Math.round(m * 1000) + "K"; }
+  function stepSummary(n) {
+    const s = state, sit = s.situation;
+    if (n === 1) return { lot: "Burned lot", rebuilding: "Rebuilding", standing: "Home survived" }[sit];
+    if (n === 2) {
+      if (sit === "standing") return `Home ${short$(s.homeValueStanding)}`;
+      return [sit === "lot" ? `Lot ${short$(s.lotValue)}` : null, `rebuilt ${short$(s.homeValue)}`, `${short$(s.insuranceLeft)} insurance to come`].filter(Boolean).join(" · ");
+    }
+    if (n === 3) {
+      const monthly = Math.round((s.monthlyCarry + s.monthlyInsurance) * 1000 * 10) / 10;
+      return [sit === "standing" ? null : `rebuild ${s.yearsToRebuild} yr${s.yearsToRebuild === 1 ? "" : "s"}`, `$${monthly}K a month`, `sell in ${s.sellInYears} yrs`].filter(Boolean).join(" · ");
+    }
+    return `${C.SPEEDS[s.speed].label} recovery · ${s.sellingCostPct}% selling costs`;
+  }
+  function updateSteps() {
+    steps().forEach((n) => {
+      const keys = stepKeys(n);
+      const todo = keys.filter((k) => blanks.has(k) || unreadable.has(k)).length;
+      $(`step-${n}-sum`).textContent = todo ? "" : stepSummary(n);
+      const flag = $(`step-${n}-flag`);
+      flag.hidden = !todo;
+      flag.textContent = todo ? `${todo} to fill in` : "";
+    });
+  }
+  function openStep(n, focus) {
+    steps().forEach((k) => {
+      const open = k === n;
+      $(`step-${k}-body`).hidden = !open;
+      $(`step-${k}-btn`).setAttribute("aria-expanded", String(open));
+      $(`step-${k}-btn`).closest(".step").classList.toggle("open", open);
+    });
+    if (focus && n) {
+      const first = $(`step-${n}-body`).querySelector("input:not([type=hidden]):not([tabindex='-1'])");
+      const visible = [...$(`step-${n}-body`).querySelectorAll("input[data-kind], input[type=radio]:checked")].find((i) => !i.closest("[hidden]"));
+      (visible || first || $(`step-${n}-btn`)).focus();
+    }
+  }
+  steps().forEach((n) => {
+    $(`step-${n}-btn`).addEventListener("click", () => {
+      const isOpen = $(`step-${n}-btn`).getAttribute("aria-expanded") === "true";
+      openStep(isOpen ? 0 : n, false);
+      if (!isOpen) track("step_opened", { step: n });
+    });
+  });
+  form.querySelectorAll(".step-next").forEach((b) => b.addEventListener("click", () => {
+    const next = b.dataset.next;
+    if (next === "done") {
+      openStep(0, false);
+      $("results").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      track("steps_done", {});
+      return;
+    }
+    // Skip ahead to the first later step that still needs something, else the next one.
+    const n = Number(next);
+    openStep(n, true);
+    $(`step-${n}-btn`).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+  }));
+
+  // The printout shows everything: family mode included.
+  window.addEventListener("beforeprint", () => { $("family").open = true; });
+
   // ---------- Start fresh / reset ----------
   $("fresh-btn").addEventListener("click", () => {
     blanks = new Set(visibleMoneyInputs().map(fieldKey));
     clearUnreadable();
     edited = true;
     fillForm(); remember();
-    const first = visibleMoneyInputs()[0];
-    if (first) first.focus();
+    openStep(1, true); // start at the top: which situation are they in?
     track("start_fresh", { situation: state.situation });
   });
   $("reset-btn").addEventListener("click", () => {
@@ -631,5 +702,7 @@
   drawContours();
   render();
   setupEstimate();
+  // First visit: open step 1. A returning visitor with their own numbers starts with all steps closed.
+  openStep(edited ? 0 : 1, false);
   loadContext();
 })();
