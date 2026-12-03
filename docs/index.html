@@ -247,9 +247,9 @@
       <div class="wrap split">
         <div class="label"><div class="sticky">
           <span class="kicker">01 · Showcase</span>
-          <h2>Product Showcase (Prototype / Live App / 2-Min Video)</h2>
+          <h2>Product Showcase (Prototype / Live App)</h2>
           <p class="status">
-            <strong>Current Status:</strong> Build 4: live at <a href="https://homeward-ccma.onrender.com">homeward-ccma.onrender.com</a>. Homeward is now a rebuild, sell, or hold decision tool. (Free hosting: the first visit after a quiet spell can take about a minute to wake up.)
+            <strong>Current Status:</strong> Build 5: live at <a href="https://homeward-ccma.onrender.com">homeward-ccma.onrender.com</a>. Homeward is now a rebuild, sell, or hold decision tool. (Free hosting: the first visit after a quiet spell can take about a minute to wake up.)
           </p>
           <p class="caption">
             The Decide page with example numbers (not real data) for a family whose home burned. It compares selling the lot now, rebuilding and selling in 2029, and rebuilding and staying, and shows the break-even sale price on a scale next to today's value and the chosen recovery speed. All the math runs in the browser; nothing a family types is stored on the server.
@@ -403,6 +403,58 @@
           <picture class="g-b"><source type="image/webp" srcset="images/beach-breakwater-640.webp 640w, images/beach-breakwater-1024.webp 1024w, images/beach-breakwater-1536.webp 1536w" sizes="(max-width: 600px) 100vw, 58vw" /><img src="images/beach-breakwater-1024.jpg" srcset="images/beach-breakwater-640.jpg 640w, images/beach-breakwater-1024.jpg 1024w, images/beach-breakwater-1536.jpg 1536w" sizes="(max-width: 600px) 100vw, 58vw" width="1536" height="2048" loading="lazy" decoding="async" style="--pos: 50% 62%" alt="Waves washing up a sandy beach beside a rock breakwater, with a grassy slope in the foreground and mountains along the coast." /></picture>
           <picture class="g-c"><source type="image/webp" srcset="images/sunset-ridge-640.webp 640w, images/sunset-ridge-984.webp 984w" sizes="(max-width: 600px) 50vw, 25vw" /><img src="images/sunset-ridge-984.jpg" srcset="images/sunset-ridge-640.jpg 640w, images/sunset-ridge-984.jpg 984w" sizes="(max-width: 600px) 50vw, 25vw" width="984" height="2048" loading="lazy" decoding="async" style="--pos: 50% 40%" alt="The sun setting behind a dark ridge, lighting up scrub-covered hills and a hazy sky." /></picture>
           <picture class="g-d"><source type="image/webp" srcset="images/beach-clouds-640.webp 640w, images/beach-clouds-1024.webp 1024w, images/beach-clouds-1536.webp 1536w" sizes="(max-width: 600px) 50vw, 33vw" /><img src="images/beach-clouds-1024.jpg" srcset="images/beach-clouds-640.jpg 640w, images/beach-clouds-1024.jpg 1024w, images/beach-clouds-1536.jpg 1536w" sizes="(max-width: 600px) 50vw, 33vw" width="1536" height="1761" loading="lazy" decoding="async" style="--pos: 50% 55%" alt="A wide sandy beach with patches of grass, a few people near the water, and white clouds over the mountains." /></picture>
+        </div>
+
+        <div class="version split">
+          <div class="label"><div class="sticky">
+            <h3 class="version-title">PRD v5 · Final</h3>
+            <span class="version-meta">Build 5 · updated Dec 2, 2026</span>
+          </div></div>
+          <div class="content measure">
+            <p><strong>Homeward in one line:</strong> a free, private calculator that helps Pacific Palisades families decide whether to rebuild, sell or hold after the January 2025 fire, using their own numbers and an honest picture of how the neighborhood is recovering.</p>
+
+            <h3>1. Who it's for and the job</h3>
+            <p>Pacific Palisades homeowners after the fire: families whose home burned (sell the lot, rebuild and sell later, or rebuild and stay), families already rebuilding, and neighbors whose home survived. Often parents deciding together with adult children. The job: see what each path could mean in dollars, what has to be true for the answer to change, and what to ask their CPA, realtor, builder and insurer.</p>
+
+            <h3>2. What it does</h3>
+            <ul>
+              <li><strong>Decide</strong>, in four short steps (your property, values and insurance, timing and monthly costs, recovery and assumptions). It shows three paths side by side under slow, typical and fast recovery, and the break-even sale price that decides between rebuilding and selling, compared fairly at the same date.</li>
+              <li><strong>Rebuild finish estimate:</strong> a likely finish date from the permit month and home size, built from City of LA permit data.</li>
+              <li><strong>AI summary:</strong> three short sentences explaining numbers the app has already worked out, then one question each for a CPA, a realtor, a builder and an insurer, using the family's own figures.</li>
+              <li><strong>Family decision mode</strong>, a <strong>private share link</strong> and a <strong>one-page printout</strong>.</li>
+              <li><strong>Recovery pulse:</strong> damage, rebuild permits, finished homes and a finish forecast, sales and insurance history, all as neighborhood totals from public data.</li>
+              <li><strong>Resources:</strong> where to go for help.</li>
+            </ul>
+            <p><strong>Non-goals:</strong> no "you should," no single-number price forecasts, no tax, legal or financial advice, no accounts, and nothing about individual homes, lots or neighbors.</p>
+
+            <h3>3. How it works, and what it does with your numbers</h3>
+            <p>All the math runs in the browser. Nothing a family types is stored on a server: there's no database and no sign-in. The only server call is the AI summary, which receives rounded numbers and two fixed labels, never names or addresses. Analytics record which buttons are used, never the numbers, and the inputs and results are hidden from session recordings.</p>
+
+            <h3>4. Quality and safety bar</h3>
+            <ul>
+              <li><strong>AI summary:</strong> 10 test inputs scored against four rules (<a href="#eval">Testing</a>). Today it scores 40/40. Any change to the prompt, the model or the numbers sent to it gets re-run first.</li>
+              <li><strong>Security:</strong> the key lives only in the host's settings, with per-visitor and app-wide rate limits and a monthly spending cap. Contradictory or tampered requests are refused, and the live site was checked for exposed keys. Details in <a href="https://github.com/building-with-ai-f26/lmw8154-homeward/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</li>
+              <li><strong>Shipping:</strong> tests run before every deploy, and a failing test blocks it. A rollback was tested on the live app: a deliberately bad change was undone in about 2 minutes.</li>
+            </ul>
+
+            <h3>5. What feedback changed</h3>
+            <ul>
+              <li><strong>My parents (target users):</strong> small gaps are now called small, a builder question was added, the insurer question asks whether the payout still comes if they sell the lot, and the realtor question asks for a range.</li>
+              <li><strong>John (podmate):</strong> "the Decide page feels like a lot of information all at once." It's now four short steps, with family mode folded away until someone needs it.</li>
+            </ul>
+
+            <h3>6. What it costs</h3>
+            <p>About $0.01 per AI summary. Hosting (Render free tier), analytics (PostHog free tier) and the data are free. <strong>Cost per user:</strong> (AI + hosting + tools) ÷ visitors = $1.23 of AI so far (OpenRouter, all time) ÷ 19 unique visitors (PostHog, all time) ≈ <strong>6.5¢ per visitor</strong>, with hosting and analytics at $0. That's high for an app this cheap to run because most of the AI spend was my own testing (the Build 3 security checks and Build 4 evals), and many of the 19 visitors are me, my pod and my parents. With real traffic, it would trend toward the 1¢ a summary costs. The real cost is time: about 18 hours across five builds.</p>
+
+            <h3>7. Known limits and what's next</h3>
+            <ul>
+              <li><strong>"Rebuild and live there"</strong> is the biggest gap. Most families rebuild to move back in, and the comparison doesn't yet count what they'd pay to live elsewhere in the meantime. It's the first thing to build next.</li>
+              <li><strong>Thin price data:</strong> the fire was less than two years ago, so Homeward shows ranges, not forecasts.</li>
+              <li><strong>Free hosting</strong> sleeps when nobody has used it for a while (the first load can take up to a minute), and the rate limits reset when it restarts. The spending cap is the hard backstop.</li>
+              <li><strong>The summary route's same-site check</strong> stops other websites, but a script can fake it. The rate limits and the spending cap are what actually protect it.</li>
+            </ul>
+            <p><strong>Riskiest assumption, at the end:</strong> that honest scenarios tied to a family's own numbers help them decide better, rather than giving false confidence. Testing made this sharper: the risk was never made-up numbers, it was confident conclusions from correct ones. That's why Homeward shows the break-even and what would flip it, not a verdict.</p>
+          </div>
         </div>
 
         <div class="version split">
@@ -589,11 +641,13 @@
             </ul>
           </div>
           <div class="log-entry">
-            <h3>Build 5 · Ship.installer: Launch Ops, Rollback Check & 2-Min Video (Due Dec 7)</h3>
+            <h3>Build 5 · Ship.installer: Launch Ops & Rollback Check (Due Dec 7)</h3>
             <ul>
-              <li><strong>Launch Ops & Safety:</strong> [Verified no exposed keys, set spend cap, tested 2-minute rollback]</li>
-              <li><strong>2-Minute Video & Final Polish:</strong> [Link/embed above]</li>
-              <li><strong>Cost & time this week:</strong> $[0.00] · [0] hours</li>
+              <li><strong>What shipped:</strong> A step-by-step Decide page, built from John's feedback that it was "a lot of information all at once": four short steps, one open at a time, each showing a one-line summary when closed and how many boxes are left to fill. Family mode is folded away until someone needs it. A fix for a bug I found checking the live site after that deploy. A tested rollback. My Demo Day slide is in Pod 4's deck.</li>
+              <li><strong>Launch ops and safety:</strong> No exposed keys on the live site, a monthly spending cap on the AI key, and per-visitor and app-wide rate limits. Rollback check: I shipped a deliberately bad change to the live app (<code>b7b6977</code>), undid it with <code>git revert</code> (<code>53881f1</code>) and a redeploy, and the good version was back in about 2 minutes (10:12 → 10:14 PM). Steps in AGENTS.md, record in SECURITY.md.</li>
+              <li><strong>Things learned with AI:</strong> Checking the live site right after a deploy found a bug no local test could. A returning visitor's browser mixed the new page with an hour-old copy of the script, and all four steps were stuck closed. The fix: scripts are now re-checked on every visit, and the steps start open in the page itself, so an old script can't lock anyone out. It's the same lesson as Build 3's rate-limit bug: what runs on my laptop isn't what runs live. And practicing the undo when nothing was on fire made it a two-minute job instead of a panic.</li>
+              <li><strong>What broke / changed in PRD:</strong> The steps bug above, live for a few minutes. Render still doesn't deploy on its own after a push, so every release needs a manual deploy (now a step in AGENTS.md). PRD v5 is the final version: what Homeward does, what it does with your numbers, the quality and safety bar, what feedback changed, and what's next ("rebuild and live there").</li>
+              <li><strong>Cost & time this week:</strong> $0.46 · 1 hour</li>
             </ul>
           </div>
         </div>
