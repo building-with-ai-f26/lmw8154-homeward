@@ -203,27 +203,9 @@
     });
   }
 
-  function laChart(hpi) {
-    const q = hpi.quarters.filter((x) => x.year >= 2019);
-    const base = q.filter((x) => x.year === 2019).reduce((a, b) => a + b.index_sa, 0) / 4;
-    const vals = q.map((x) => (x.index_sa / base) * 100);
-    const lo = Math.floor(Math.min(...vals) / 10) * 10, hi = Math.ceil(Math.max(...vals) / 10) * 10;
-    const x = (i) => 56 + (i / (q.length - 1)) * 1100, y = (v) => 190 - ((v - lo) / (hi - lo)) * 170;
-    const svg = $("la-chart");
-    const g = el("g", { "font-size": 11, fill: "#4F5964" });
-    for (let v = lo; v <= hi; v += 10) {
-      g.append(el("line", { x1: 56, x2: 1156, y1: y(v), y2: y(v), stroke: "#E6E0D4" }));
-      g.append(el("text", { x: 48, y: y(v) + 4, "text-anchor": "end", class: "num" }, String(v)));
-    }
-    q.forEach((p, i) => { if (p.quarter === 1) g.append(el("text", { x: x(i), y: 210, "text-anchor": "middle" }, String(p.year))); });
-    svg.append(g);
-    svg.append(el("polyline", { points: vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" "), fill: "none", stroke: "#1B4F72", "stroke-width": 2.5 }));
-    const last = q[q.length - 1];
-    svg.setAttribute("aria-label", `Los Angeles area home price index since 2019, set to 100 in 2019. It reached ${Math.round(vals[vals.length - 1])} in quarter ${last.quarter} of ${last.year}.`);
-  }
 
-  Promise.all(["damage", "permits", "grid", "hmda", "insurance", "la-metro-hpi", "rebuild-timing"].map(get))
-    .then(([damage, permits, grid, hmda, insurance, hpi, timing]) => {
+  Promise.all(["damage", "permits", "grid", "hmda", "insurance", "rebuild-timing"].map(get))
+    .then(([damage, permits, grid, hmda, insurance, timing]) => {
       kpis(damage, permits, hmda);
       permitsChart(permits);
       forecast(timing);
@@ -235,7 +217,6 @@
       }));
       salesTable(hmda);
       insTable(insurance);
-      laChart(hpi);
     })
     .catch((err) => {
       const p = document.createElement("p");

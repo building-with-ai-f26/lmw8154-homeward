@@ -669,6 +669,22 @@
     }
   }
   async function loadContext() {
+    // A reality check for the recovery speeds: how fast LA-area prices have actually grown.
+    // Worked out from the published FHFA index file, so the numbers trace to the data.
+    try {
+      const res = await fetch("/market-data/la-metro-hpi.json");
+      if (res.ok) {
+        const q = (await res.json()).quarters;
+        const last = q[q.length - 1];
+        const at = (yearsBack) => q.find((x) => x.year === last.year - yearsBack && x.quarter === last.quarter);
+        const rate = (yearsBack) => (Math.pow(last.index_sa / at(yearsBack).index_sa, 1 / yearsBack) - 1) * 100;
+        const r10 = rate(10), r2 = rate(2);
+        const fmt = (v) => (Math.abs(v) < 1 ? v.toFixed(1) : String(Math.round(v)));
+        const p = $("speed-la");
+        p.textContent = `For reference: LA-area home prices rose about ${fmt(r10)}% a year over the last 10 years, and about ${fmt(r2)}% a year over the last 2 (FHFA, not Palisades-specific).`;
+        p.hidden = false;
+      }
+    } catch (e) { /* reference line is optional */ }
     try {
       const res = await fetch("/market-data/permits.json");
       if (!res.ok) return;
