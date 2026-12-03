@@ -69,7 +69,11 @@ Every later deploy:
 3. Render does not always redeploy by itself (the service was set up from the public repo URL). After the push, check the Render dashboard: if there's no new deploy for the latest commit within a couple of minutes, click **Manual Deploy → Deploy latest commit**.
 4. After Render shows "Live": open `/healthz`, load `/`, `/decide` and `/pulse` on a phone-sized screen, and check PostHog shows a pageview from the live site.
 
-Rollback: Render dashboard → the service → **Events/Deploys** → pick the last good deploy → **Rollback**. Then fix forward with a new commit.
+Rollback (tested Dec 2, about 2 minutes end to end; see SECURITY.md row 19):
+1. Undo the bad commit without rewriting history: `git revert --no-edit <commit-id>` (or `HEAD` for the last one), then `git push`.
+2. Render → the service → **Manual Deploy → Deploy latest commit**. Wait for "Live".
+3. Check the live page shows the good version, and `git log --oneline -3` shows the revert on top.
+Faster in an emergency: Render → **Events** → the last good deploy → **Rollback** (about a minute). The bad code is still on GitHub after that, so do steps 1–2 too, or the next deploy brings it back.
 
 ## 6. Ask Me First
 Stop and ask the human before:

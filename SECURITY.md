@@ -30,6 +30,7 @@
 | 16 | **Dependencies:** `npm audit` | **0 vulnerabilities** (the app has no npm dependencies) | — |
 | 17 | **Agent security review** | Asked the coding agent to try to break the app: the attempts above (#6–#14), plus spamming the route and malformed JSON | Fixes listed above; all covered by `npm test` |
 | 18 | **Deploy safety** | Render runs `npm test` as the build step, so a failing test blocks a deploy. Rollback steps are in AGENTS.md | `render.yaml` |
+| 19 | **Rollback check (Build 5, Dec 2)** | Shipped a deliberately bad change to the live app (`b7b6977`: "(ROLLBACK TEST)" in the Decide heading), confirmed it live at 10:12 PM, undid it with `git revert` (`53881f1`) and a redeploy, and confirmed the normal heading at 10:14 PM. **About 2 minutes to recover.** Screenshots of both live states and the git log kept with the Build 5 submission | `git revert` keeps the bad commit in history and adds an undo on top, so the next deploy can't bring it back. Steps in AGENTS.md |
 
 ## How to reproduce the security test
 - Locally (free): `npm test` → see "30 calls in a row: rate limit kicks in (429)".
