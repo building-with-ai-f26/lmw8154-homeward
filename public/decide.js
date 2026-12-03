@@ -199,6 +199,7 @@
 
     drawChart(result, yearN);
     renderLotCheck(result.lotCheck);
+    renderBuilder(result.builder, result.inputs);
     renderFamily(s, c, titles);
   }
 
@@ -309,6 +310,37 @@
     $("lc-bar").style.width = pct + "%";
     $("lc-fine").textContent = "Gaps like this are often what decides between rebuilding and selling the lot, before market timing matters.";
   }
+
+  // "What's your lot worth to a builder?" (burned lots only). The most a builder could pay and
+  // still hit their profit target: a check on any offer, especially an unsolicited one.
+  function renderBuilder(b, s) {
+    const box = $("builder");
+    box.hidden = !b;
+    if (!b) return;
+    const max = Math.max(0, b.chosen.price);
+    const yours = s.lotValue;
+    const gap = yours - max;
+    const near = Math.abs(gap) < Math.max(0.05, max * 0.05);
+    const text = $("bm-text");
+    text.replaceChildren();
+    const strong = document.createElement("strong"); strong.textContent = b.chosen.price > 0 ? `about ${C.money(max)}` : "nothing";
+    text.append(`At your numbers and a ${C.SPEEDS[s.speed].label.toLowerCase()} recovery, a builder could pay `, strong,
+      ` for the lot and still make their profit. `,
+      near ? `That's about what you entered for your lot (${C.money(yours)}).`
+        : gap > 0 ? `You entered ${C.money(yours)}: offers from builders will likely come in lower, unless they can build for less or expect values to rise faster.`
+          : `You entered ${C.money(yours)}, so an offer near ${C.money(yours)} leaves a builder room. An offer well below ${C.money(max)} is worth questioning.`);
+    const lo = Math.max(0, b.slow.price), hi = Math.max(0, b.fast.price);
+    $("bm-range").textContent = `Slow to fast recovery: ${C.money(lo)} to ${C.money(hi)}. Build ${C.money(b.chosen.cost)}, sale ${C.money(b.chosen.sale)} in ${s.yearsToRebuild} year${s.yearsToRebuild === 1 ? "" : "s"}, builder profit ${C.money(b.chosen.profit)}, interest ${C.money(Math.max(0, b.chosen.interest))}.`;
+    for (const k of ["builderMarginPct", "builderRatePct"]) {
+      const inp = $(k);
+      if (document.activeElement !== inp) inp.value = s[k];
+      $("o-" + k).textContent = s[k] + "%" + (k === "builderRatePct" ? " a year" : " of the sale");
+    }
+  }
+  ["builderMarginPct", "builderRatePct"].forEach((k) => {
+    $(k).addEventListener("input", (e) => { state[k] = Number(e.target.value); changed(true); });
+    $(k).addEventListener("change", () => track("builder_value_adjusted", { setting: k }));
+  });
 
   // ---------- Family decision mode ----------
   const PRI = C.PRIORITIES;

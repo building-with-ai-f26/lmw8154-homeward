@@ -104,6 +104,8 @@ body.app { background: var(--app-paper); color: var(--app-ink); font-size: 1rem;
 
 .check-bar { position: relative; height: 12px; background: #EAE4D8; border-radius: 2px; margin: 12px 0 8px; overflow: hidden; }
 .check-bar span { position: absolute; inset: 0 auto 0 0; background: var(--app-accent); }
+.bm-range { margin: 8px 0 0; font-size: 0.8125rem; color: var(--app-muted); }
+#builder .slider { padding-top: 10px; }
 
 /* Family decision mode */
 .family { border-top: 1px solid var(--app-ink); padding-top: 20px; }

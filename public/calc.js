@@ -40,6 +40,8 @@
     overrunPct: 10,
     premiumGrowthPct: 15,
     newCodePremiumPct: 0,
+    builderMarginPct: 15,   // "What's your lot worth to a builder?": the builder's profit target (a guess)
+    builderRatePct: 8,      // and what the builder pays to borrow (a guess)
   };
 
   // Limits keep the math sane and are also what the server accepts for the AI summary.
@@ -48,6 +50,7 @@
     insuranceIfSell: [0, 50], monthlyCarry: [0, 1], monthlyInsurance: [0, 0.5],
     sellingCostPct: [0, 15], yearsToRebuild: [1, 6], sellInYears: [1, 15], returnPct: [0, 10],
     overrunPct: [0, 60], premiumGrowthPct: [0, 50], newCodePremiumPct: [0, 25],
+    builderMarginPct: [5, 30], builderRatePct: [3, 15],
   };
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
@@ -124,6 +127,23 @@
     return { cost, insurance: s.insuranceLeft, gap: Math.max(0, cost - s.insuranceLeft), coveredShare: covered };
   }
 
+  // "What's your lot worth to a builder?" The most a builder could pay for the lot and still hit
+  // their profit target: what the finished home sells for (after selling costs), minus the build
+  // cost with overrun, the builder's profit, and interest on the money tied up while building.
+  //   L = (net sale - build cost - profit - build cost x rate x years / 2) / (1 + rate x years)
+  // (the lot price is borrowed for the whole build; the build cost, on average, for half of it).
+  function builderMax(s, speedKey) {
+    if (s.situation !== "lot") return null;
+    const g = SPEEDS[speedKey].growthPct / 100, T = s.yearsToRebuild;
+    const sale = s.homeValue * (1 + s.newCodePremiumPct / 100) * Math.pow(1 + g, T);
+    const net = sale * (1 - s.sellingCostPct / 100);
+    const cost = s.rebuildCostLeft * (1 + s.overrunPct / 100);
+    const profit = sale * s.builderMarginPct / 100;
+    const r = s.builderRatePct / 100;
+    const price = (net - cost - profit - cost * r * T / 2) / (1 + r * T);
+    return { price, sale, net, cost, profit, interest: price * r * T + cost * r * T / 2 };
+  }
+
   // Family decision mode. Each person rates four priorities from 0 to 5.
   // How well each path fits a priority (0 to 1). Shown on the page so the scoring is open.
   const FIT = {
@@ -158,7 +178,9 @@
     const s = normalize(input);
     const scenarios = {};
     for (const k of Object.keys(SPEEDS)) scenarios[k] = scenario(s, k);
-    return { inputs: s, chosen: scenarios[s.speed], scenarios, lotCheck: lotCheck(s), paths: SITUATIONS[s.situation].paths };
+    const builder = s.situation === "lot"
+      ? { chosen: builderMax(s, s.speed), slow: builderMax(s, "slow"), fast: builderMax(s, "fast") } : null;
+    return { inputs: s, chosen: scenarios[s.speed], scenarios, lotCheck: lotCheck(s), builder, paths: SITUATIONS[s.situation].paths };
   }
 
   // Points for the projection chart: rebuilt home value by year, for each speed.
@@ -275,7 +297,7 @@
   }
 
   const api = { SPEEDS, SITUATIONS, DEFAULTS, LIMITS, PRIORITIES, FIT, normalize, carrying, scenario, lotCheck,
-                familyFit, run, projection, money, roundedForSummary, parseAmount, summaryBlocker, rebuildEstimate, normCdf, normInv };
+                familyFit, run, projection, builderMax, money, roundedForSummary, parseAmount, summaryBlocker, rebuildEstimate, normCdf, normInv };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.HomewardCalc = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -117,5 +117,16 @@ check("slower case is slower", e0.slower.likely > e0.faster.likely);
 check("bad month or year -> no estimate", C.rebuildEstimate(T, 2026, 13, "all", day0) === null && C.rebuildEstimate(T, "", 3, "all", day0) === null && C.rebuildEstimate(T, 1999, 3, "all", day0) === null);
 check("years for the calculator stay between 1 and 6", [e0, e1, e2].every((e) => e.faster.years >= 1 && e.slower.years <= 6));
 
+// 8. "What's your lot worth to a builder?" with the example numbers, worked by hand:
+//   typical (+3%), 2-year build: sale = 4.6 x 1.03^2 = 4.88014; net of 6% = 4.587332
+//   build cost 1.8 x 1.10 = 1.98; profit 15% x 4.88014 = 0.732021; rate 8% x 2 years = 0.16
+//   L = (4.587332 - 1.98 - 0.732021 - 1.98 x 0.16 / 2) / 1.16 = 1.716911 / 1.16 = 1.480096
+const B = C.run({ situation: "lot", speed: "typical" }).builder;
+near("builder's max lot price, typical: 1.480096", B.chosen.price, 1.480096);
+check("slower recovery -> builder pays less; faster -> more", B.slow.price < B.chosen.price && B.chosen.price < B.fast.price);
+near("higher profit target lowers the price: 20% -> 1.480096 - 0.05 x 4.88014 / 1.16", C.run({ situation: "lot", builderMarginPct: 20 }).builder.chosen.price, 1.480096 - 0.05 * 4.88014 / 1.16);
+check("only for burned lots", C.run({ situation: "rebuilding" }).builder === null && C.run({ situation: "standing" }).builder === null);
+check("builder settings are clamped", C.normalize({ builderMarginPct: 99, builderRatePct: -5 }).builderMarginPct === 30 && C.normalize({ builderRatePct: -5 }).builderRatePct === 3);
+
 console.log(failures ? `\n${failures} calculator check(s) failed.` : "\nAll calculator checks passed.");
 process.exit(failures ? 1 : 0);
