@@ -98,6 +98,9 @@
     /* ---------- Showcase ---------- */
     .status { font-size: 1.05rem; margin-bottom: 22px; }
     .showcase-figure { margin: 0; background: var(--paper-2); padding: clamp(16px, 3vw, 40px); }
+    .video-embed { position: relative; width: 100%; max-width: 760px; margin: 0 auto 12px; aspect-ratio: 16 / 9; background: #0B1622; box-shadow: 0 1px 2px rgba(28, 35, 41, 0.08), 0 12px 40px rgba(28, 35, 41, 0.08); }
+    .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-link { max-width: 760px; margin: 0 auto 28px; font-size: 0.95rem; }
     .showcase-figure img { width: 100%; height: auto; max-width: 760px; margin: 0 auto; box-shadow: 0 1px 2px rgba(28, 35, 41, 0.08), 0 12px 40px rgba(28, 35, 41, 0.08); }
     .caption { font-size: 0.95rem; color: var(--muted); }
 
@@ -148,6 +151,7 @@
 
     /* ---------- Build 4 evidence: scorecard and examples ---------- */
     .table-wrap { overflow-x: auto; margin: 8px 0 28px; }
+    .split > * { min-width: 0; }
     .scorecard { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
     .scorecard caption { caption-side: bottom; text-align: left; padding-top: 10px; font-size: 0.85rem; color: var(--muted); }
     .scorecard th, .scorecard td { padding: 7px 3px; border-bottom: 1px solid var(--rule); text-align: center; }
@@ -256,6 +260,8 @@
           </p>
         </div></div>
         <figure class="showcase-figure">
+          <div class="video-embed"><iframe src="https://drive.google.com/file/d/1R_28bLXjJXbkRmmucCRUcNWOgecpC_QQ/preview" title="Homeward: 2-minute walkthrough of the live app" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+          <p class="video-link"><strong>2-minute video:</strong> the problem, a complete run of the live app, PostHog analytics from that run, and test evidence. <a href="https://drive.google.com/file/d/1R_28bLXjJXbkRmmucCRUcNWOgecpC_QQ/view?usp=sharing">Open the video in Google Drive</a>.</p>
           <img src="decide-build3.jpg" width="2560" height="2700" loading="lazy"
                alt="The Homeward Decide page. On the left, example inputs: lot value $2.4M, home value once rebuilt $4.6M, rebuild cost still to pay $1.8M, insurance still coming $900K. On the right, a dark panel says rebuilding and selling in 2029 beats selling the lot now only if the rebuilt home sells for more than $4.24M, with a scale marking that break-even, today's value of $4.60M and a typical-recovery projection of $5.03M. Below, three paths: sell the lot now $2.26M, rebuild then sell $3.28M, rebuild and stay $6.18M, and a chart of projected home value from 2026 to 2036 under slow, typical and fast recovery." />
         </figure>
@@ -408,7 +414,7 @@
         <div class="version split">
           <div class="label"><div class="sticky">
             <h3 class="version-title">PRD v5 · Final</h3>
-            <span class="version-meta">Build 5 · updated Dec 2, 2026</span>
+            <span class="version-meta">Build 5 · updated Dec 4, 2026</span>
           </div></div>
           <div class="content measure">
             <p><strong>Homeward in one line:</strong> a free, private calculator that helps Pacific Palisades families decide whether to rebuild, sell or hold after the January 2025 fire, using their own numbers and an honest picture of how the neighborhood is recovering.</p>
@@ -435,7 +441,7 @@
             <ul>
               <li><strong>AI summary:</strong> 10 test inputs scored against four rules (<a href="#eval">Testing</a>). Today it scores 40/40. Any change to the prompt, the model or the numbers sent to it gets re-run first.</li>
               <li><strong>Security:</strong> the key lives only in the host's settings, with per-visitor and app-wide rate limits and a monthly spending cap. Contradictory or tampered requests are refused, and the live site was checked for exposed keys. Details in <a href="https://github.com/building-with-ai-f26/lmw8154-homeward/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</li>
-              <li><strong>Shipping:</strong> tests run before every deploy, and a failing test blocks it. A rollback was tested on the live app: a deliberately bad change was undone in about 2 minutes.</li>
+              <li><strong>Shipping:</strong> tests run before every deploy, and a failing test blocks it. A rollback was tested on the live app: a deliberately bad change was undone in 1 minute 47 seconds.</li>
             </ul>
 
             <h3>5. What feedback changed</h3>
@@ -646,10 +652,11 @@
             <h3>Build 5 · Ship.installer: Launch Ops & Rollback Check (Due Dec 7)</h3>
             <ul>
               <li><strong>What shipped:</strong> A step-by-step Decide page, built from John's feedback that it was "a lot of information all at once": four short steps, one open at a time, each showing a one-line summary when closed and how many boxes are left to fill. Family mode is folded away until someone needs it. A new "What's your lot worth to a builder?" card for burned lots: the most a builder could pay at the family's numbers. With the example numbers that's about $1.48M against a $2.40M lot value, which is exactly the gap a lowball offer hides in. A fix for a bug I found checking the live site after that deploy. A tested rollback. My Demo Day slide is in Pod 4's deck.</li>
-              <li><strong>Launch ops and safety:</strong> No exposed keys on the live site, a monthly spending cap on the AI key, and per-visitor and app-wide rate limits. Rollback check: I shipped a deliberately bad change to the live app (<code>b7b6977</code>), undid it with <code>git revert</code> (<code>53881f1</code>) and a redeploy, and the good version was back in about 2 minutes (10:12 → 10:14 PM). Steps in AGENTS.md, record in SECURITY.md.</li>
+              <li><strong>Demo video:</strong> a <a href="https://drive.google.com/file/d/1R_28bLXjJXbkRmmucCRUcNWOgecpC_QQ/view?usp=sharing">2-minute walkthrough</a> (also embedded in the Showcase above): the problem, a complete run of the live app (Home, Recovery pulse, all four Decide steps, slow/typical/fast, the builder card, a live AI summary), the PostHog events from that same run, the 29 → 39 → 40/40 scorecard and the rollback drill.</li>
+              <li><strong>Launch ops and safety:</strong> No exposed keys on the live site, a monthly spending cap on the AI key, and per-visitor and app-wide rate limits. Rollback check: I shipped a deliberately bad change to the live app (<code>b7b6977</code>), undid it with <code>git revert</code> (<code>53881f1</code>) and a redeploy, and the good version was live 1 minute 47 seconds after the revert (revert committed at 10:12:35 PM, fixed site confirmed at 10:14:22 PM). Steps in AGENTS.md, record in SECURITY.md.</li>
               <li><strong>Things learned with AI:</strong> Checking the live site right after a deploy found a bug no local test could. A returning visitor's browser mixed the new page with an hour-old copy of the script, and all four steps were stuck closed. The fix: scripts are now re-checked on every visit, and the steps start open in the page itself, so an old script can't lock anyone out. It's the same lesson as Build 3's rate-limit bug: what runs on my laptop isn't what runs live. And practicing the undo when nothing was on fire made it a two-minute job instead of a panic.</li>
               <li><strong>What broke / changed in PRD:</strong> The steps bug above, live for a few minutes. Render still doesn't deploy on its own after a push, so every release needs a manual deploy (now a step in AGENTS.md). PRD v5 is the final version: what Homeward does, what it does with your numbers, the quality and safety bar, what feedback changed, and what's next ("rebuild and live there").</li>
-              <li><strong>Cost & time this week:</strong> $0.46 · 1 hour</li>
+              <li><strong>Cost & time this week:</strong> $0.81 · 1.5 hours</li>
             </ul>
           </div>
         </div>

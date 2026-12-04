@@ -69,7 +69,7 @@ Every later deploy:
 3. Render does not always redeploy by itself (the service was set up from the public repo URL). After the push, check the Render dashboard: if there's no new deploy for the latest commit within a couple of minutes, click **Manual Deploy → Deploy latest commit**.
 4. After Render shows "Live": open `/healthz`, load `/`, `/decide` and `/pulse` on a phone-sized screen, and check PostHog shows a pageview from the live site.
 
-Rollback (tested Dec 2, about 2 minutes end to end; see SECURITY.md row 19):
+Rollback (tested Dec 2: fixed site live 1 min 47 s after the revert; see SECURITY.md row 19):
 1. Undo the bad commit without rewriting history: `git revert --no-edit <commit-id>` (or `HEAD` for the last one), then `git push`.
 2. Render → the service → **Manual Deploy → Deploy latest commit**. Wait for "Live".
 3. Check the live page shows the good version, and `git log --oneline -3` shows the revert on top.
