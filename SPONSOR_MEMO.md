@@ -15,10 +15,10 @@ Keep Homeward live for 30 days at near-zero cost and test it with real Palisades
 | | Spend | Notes |
 | :--- | :--- | :--- |
 | Build tokens | $40 | Claude Pro, $20/month for two months |
-| Runtime AI / API | $1.58 | OpenRouter all time, incl. tests: ~$0.01 a summary, $0.32 per completed workflow |
+| Runtime AI / API | $1.26 | OpenRouter, all time: 78 calls incl. tests; ~$0.01 a summary, $0.25 per completed workflow |
 | Hosting | $0/month | Free tiers (Render, PostHog, GitHub Pages); AI capped at $4/month |
 | My hours | 18.5 | 7 + 5 + 3 + 2 + 1.5 across five weekly builds |
-| **Total** | **$41.58** | **plus 18.5 hours** |
+| **Total** | **$41.26** | **plus 18.5 hours** |
 
 ## 4. What broke, and how I recovered
 - **Rate limit passed locally, failed live:** 15 of 30 AI calls got through instead of 5, because behind Render's proxies one laptop looked like three visitors. Found by testing the live URL; fixed visitor identity and added app-wide caps.
