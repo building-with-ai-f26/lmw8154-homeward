@@ -20,7 +20,7 @@ function check(name, ok, detail = "") {
 //    Rebuilt value in 3 years at +3%: 4.6 x 1.092727 = 5.026544; net of 6% selling = 4.724951
 //    Rebuild then sell: 4.724951 - 1.08 - 0.36468 = 3.280271
 //    Break-even price: (2.53769 + 1.08 + 0.36468) / 0.94 = 4.236567
-let r = C.run({});
+let r = C.run({ monthlyRent: 0 });
 near("lot: sell the lot now", r.chosen.sellNow, 2.256);
 near("lot: sell-now money grown to year 3", r.chosen.sellNowAtN, 2.537693);
 near("lot: carrying costs for 3 years", C.carrying(r.inputs, 3), 0.36468);
@@ -80,6 +80,24 @@ near("'$5.2 million' -> 5.2", P("dollars", "$5.2 million"), 5.2);
 check("blank boxes block the AI summary", typeof C.summaryBlocker(new Set(["lotValue"]), new Set()) === "string");
 check("unreadable boxes block the AI summary", typeof C.summaryBlocker(new Set(), new Set(["monthlyCarry"])) === "string");
 check("nothing blank or unreadable -> summary allowed", C.summaryBlocker(new Set(), new Set()) === null);
+
+// Rent while out of the home: only the rebuild months insurance doesn't cover.
+//   Example: 2-year rebuild = 24 months, insurance pays 13 more -> 11 months x $12K = 0.132
+r = C.run({});
+near("rent: 11 uncovered months x $12K", r.rent.cost, 0.132);
+near("rent: lowers rebuild-then-sell by the same amount", r.chosen.sellLater, 3.280271 - 0.132);
+near("rent: raises the break-even by rent / 0.94", r.chosen.breakEven, 4.236567 + 0.132 / 0.94);
+check("rent: none when insurance covers the whole rebuild", C.run({ aleMonthsLeft: 30 }).rent.cost === 0);
+check("rent: none when the home survived", C.run({ situation: "standing" }).rent.cost === 0);
+const rb0 = C.run({ situation: "rebuilding", monthlyRent: 0 }), rb1 = C.run({ situation: "rebuilding" });
+near("rent: rebuilding pays it on both paths", rb0.chosen.sellNow - rb1.chosen.sellNow, rb0.chosen.sellLater - rb1.chosen.sellLater);
+
+// Deadlines (fixed "today" so the dates don't move).
+const D = C.deadlines({}, new Date(Date.UTC(2026, 11, 7)));
+check("deadlines: housing ends 13 months out", D.find((d) => d.key === "housing").date === "2028-01-07");
+check("deadlines: law minimum is Jan 7, 2027", D.find((d) => d.key === "ale-24").date === "2027-01-07");
+check("deadlines: sorted by date", D.map((d) => d.date || d.sortDate).filter(Boolean).every((v, i, a) => !i || a[i - 1] <= v));
+check("deadlines: none for a home that survived", C.deadlines({ situation: "standing" }).length === 0);
 
 // 5. Family decision mode.
 r = C.run({});

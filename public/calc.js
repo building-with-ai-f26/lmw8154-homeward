@@ -3,7 +3,8 @@
 // Every dollar figure is in millions. Every percent input is a whole number (6 means 6%).
 //
 // Simplifications (shown to users on the page):
-//   - Rent or living costs that happen on every path are left out.
+//   - Rent counts only while the family is out of their home during a rebuild and insurance
+//     has stopped paying for housing. Other living costs happen on every path and are left out.
 //   - Money from selling now is assumed to earn `returnPct` a year, so paths are
 //     compared at the same future date.
 //   - Recovery speeds are assumptions the user picks, not forecasts.
@@ -42,6 +43,8 @@
     newCodePremiumPct: 0,
     builderMarginPct: 15,   // "What's your lot worth to a builder?": the builder's profit target (a guess)
     builderRatePct: 8,      // and what the builder pays to borrow (a guess)
+    monthlyRent: 0.012,     // $12,000 a month: rent where they live while out of their home
+    aleMonthsLeft: 13,      // months insurance still pays for housing (additional living expenses)
   };
 
   // Limits keep the math sane and are also what the server accepts for the AI summary.
@@ -50,7 +53,7 @@
     insuranceIfSell: [0, 50], monthlyCarry: [0, 1], monthlyInsurance: [0, 0.5],
     sellingCostPct: [0, 15], yearsToRebuild: [1, 6], sellInYears: [1, 15], returnPct: [0, 10],
     overrunPct: [0, 60], premiumGrowthPct: [0, 50], newCodePremiumPct: [0, 25],
-    builderMarginPct: [5, 30], builderRatePct: [3, 15],
+    builderMarginPct: [5, 30], builderRatePct: [3, 15], monthlyRent: [0, 0.1], aleMonthsLeft: [0, 48],
   };
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
@@ -69,6 +72,7 @@
     }
     s.yearsToRebuild = Math.round(s.yearsToRebuild);
     s.sellInYears = Math.round(s.sellInYears);
+    s.aleMonthsLeft = Math.round(s.aleMonthsLeft);
     // Selling later has to happen after the rebuild is finished.
     if (s.situation !== "standing") s.sellInYears = Math.max(s.sellInYears, s.yearsToRebuild + 1);
     return s;
@@ -79,6 +83,16 @@
     let total = s.monthlyCarry * 12 * t;
     for (let k = 0; k < t; k++) total += s.monthlyInsurance * 12 * Math.pow(1 + s.premiumGrowthPct / 100, k);
     return total;
+  }
+
+  // Rent the family pays themselves while they're out of their home: the months the rebuild
+  // still needs beyond what insurance pays for housing. A family that sells the lot moves on
+  // to a home bought with the sale money, which the model already counts as earning returnPct,
+  // so selling the lot adds no rent here. A home that survived has no rebuild to wait out.
+  function rentWhileRebuilding(s) {
+    if (s.situation === "standing") return { months: 0, cost: 0 };
+    const months = Math.max(0, s.yearsToRebuild * 12 - s.aleMonthsLeft);
+    return { months, cost: s.monthlyRent * months };
   }
 
   function scenario(s, speedKey) {
@@ -92,31 +106,32 @@
     const cost = s.situation === "standing" ? 0 : s.rebuildCostLeft * (1 + s.overrunPct / 100);
     const outOfPocket = Math.max(0, cost - s.insuranceLeft);
     const surplus = s.situation === "standing" ? 0 : Math.max(0, s.insuranceLeft - cost);
+    const rent = rentWhileRebuilding(s).cost;
 
     // Path A: the "sell early" path, and when it happens.
     let a, aYear;
     if (s.situation === "lot") { a = s.lotValue * sell + s.insuranceIfSell; aYear = 0; }
     else if (s.situation === "rebuilding") {
       aYear = s.yearsToRebuild;
-      a = valueAt(aYear) * sell - outOfPocket - carrying(s, aYear) + surplus;
+      a = valueAt(aYear) * sell - outOfPocket - carrying(s, aYear) - rent + surplus;
     } else { a = s.homeValue * sell; aYear = 0; }
     const aAtN = a * Math.pow(1 + r, N - aYear); // what that money is worth by year N
 
     // Path B: sell at year N.
     const priceN = valueAt(N);
-    const b = priceN * sell - outOfPocket - carrying(s, N) + surplus;
+    const b = priceN * sell - outOfPocket - carrying(s, N) - rent + surplus;
 
     // Path C: stay. Home value after 10 years, and what it takes to get there.
     const stayYears = 10;
-    const c = { homeValue: valueAt(stayYears), putIn: outOfPocket + carrying(s, stayYears) };
+    const c = { homeValue: valueAt(stayYears), putIn: outOfPocket + carrying(s, stayYears) + rent };
 
     // Break-even: the sale price at year N where B equals A.
-    const breakEven = (aAtN + outOfPocket + carrying(s, N) - surplus) / sell;
+    const breakEven = (aAtN + outOfPocket + carrying(s, N) + rent - surplus) / sell;
     const startValue = s.homeValue * codeBoost;
     const breakEvenGrowthPct = (Math.pow(Math.max(breakEven, 0.0001) / startValue, 1 / N) - 1) * 100;
 
     return { speed: speedKey, sellNow: a, sellNowYear: aYear, sellNowAtN: aAtN, sellLater: b, priceN, stay: c,
-             breakEven, breakEvenGrowthPct, outOfPocket, cost, surplus };
+             breakEven, breakEvenGrowthPct, outOfPocket, cost, surplus, rent };
   }
 
   // Rebuild-or-sell-the-lot check: does the insurance money cover the rebuild?
@@ -174,13 +189,48 @@
     return { each, family, top, money };
   }
 
+  // ---------- Deadlines ----------
+  // Dates that can force a family's hand, from California insurance law and the federal tax code,
+  // for the January 7, 2025 Palisades fire. "today" is a Date. Each item: { key, date (ISO day or
+  // null), when (text), title, note, kind: "yours" | "law" | "tax" }. General information only.
+  const FIRE_DAY = "2025-01-07";
+  function addMonths(d, n) {
+    const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    x.setUTCMonth(x.getUTCMonth() + n);
+    return x.toISOString().slice(0, 10);
+  }
+  function deadlines(input, today) {
+    const s = normalize(input);
+    if (s.situation === "standing") return [];
+    const now = today instanceof Date ? today : new Date();
+    const items = [];
+    items.push(s.aleMonthsLeft > 0
+      ? { key: "housing", date: addMonths(now, s.aleMonthsLeft), kind: "yours", title: "Your insurance stops paying for housing",
+          note: `From the ${s.aleMonthsLeft} months you entered. Check the date with your adjuster.` }
+      : { key: "housing", date: null, when: "Already ended", kind: "yours", title: "Your insurance has stopped paying for housing", note: "From what you entered. The law may give you more time (below)." });
+    items.push({ key: "finish", date: addMonths(now, s.yearsToRebuild * 12), kind: "yours", title: "Your rebuild is done (your estimate)",
+      note: "From \"Years until the rebuild is done.\"" });
+    items.push({ key: "ale-24", date: "2027-01-07", kind: "law", title: "Minimum housing coverage under California law",
+      note: "At least 24 months from the fire. This is not an automatic end date: your insurer must extend up to 12 more months if rebuilding is delayed for reasons outside your control." });
+    items.push({ key: "ale-36", date: "2028-01-07", kind: "law", title: "Housing coverage with the 12-month extension",
+      note: "36 months from the fire. Further 6-month extensions are possible for good cause." });
+    items.push({ key: "replacement", date: null, when: "Early 2028, for most", sortDate: "2028-01-31", kind: "law", title: "Collect your full replacement cost",
+      note: "At least 36 months from your insurer's first payment for the house, plus 6-month extensions for good cause. If that payment came in early 2025, this falls in early 2028. Ask your insurer for your date." });
+    items.push({ key: "reinvest", date: "2029-12-31", kind: "tax", title: "Reinvest insurance money for the home without tax (ask a CPA)",
+      note: "4 years after the end of the year you received it. This date is for money received in 2025; money received in 2026 has until Dec 31, 2030." });
+    items.push({ key: "exclusion", date: null, when: "When you sell", sortDate: "9999-12-31", kind: "tax", title: "Tax-free gain on your home: up to $250K, or $500K for a married couple (ask a CPA)",
+      note: "Applies to a home you owned and lived in 2 of the last 5 years. Ask how it covers the insurance payout and a later sale of the lot." });
+    const key = (x) => x.date || x.sortDate || "0000";
+    return items.sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
+  }
+
   function run(input) {
     const s = normalize(input);
     const scenarios = {};
     for (const k of Object.keys(SPEEDS)) scenarios[k] = scenario(s, k);
     const builder = s.situation === "lot"
       ? { chosen: builderMax(s, s.speed), slow: builderMax(s, "slow"), fast: builderMax(s, "fast") } : null;
-    return { inputs: s, chosen: scenarios[s.speed], scenarios, lotCheck: lotCheck(s), builder, paths: SITUATIONS[s.situation].paths };
+    return { inputs: s, chosen: scenarios[s.speed], scenarios, lotCheck: lotCheck(s), builder, rent: rentWhileRebuilding(s), paths: SITUATIONS[s.situation].paths };
   }
 
   // Points for the projection chart: rebuilt home value by year, for each speed.
@@ -297,7 +347,7 @@
   }
 
   const api = { SPEEDS, SITUATIONS, DEFAULTS, LIMITS, PRIORITIES, FIT, normalize, carrying, scenario, lotCheck,
-                familyFit, run, projection, builderMax, money, roundedForSummary, parseAmount, summaryBlocker, rebuildEstimate, normCdf, normInv };
+                familyFit, run, projection, builderMax, money, rentWhileRebuilding, deadlines, roundedForSummary, parseAmount, summaryBlocker, rebuildEstimate, normCdf, normInv };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.HomewardCalc = api;
 })(typeof window !== "undefined" ? window : globalThis);

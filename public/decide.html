@@ -117,6 +117,10 @@
               <p class="fine" id="est-note"></p>
             </div>
           </details>
+            <label class="money-field" data-for="lot rebuilding"><span>Rent where you live now<span class="hint">Monthly, while you're out of your home</span></span>
+            <input name="monthlyRent" data-kind="monthly" inputmode="text" autocomplete="off" /></label>
+            <label class="money-field" data-for="lot rebuilding"><span>Months insurance still pays for housing<span class="hint">"Additional living expenses." Ask your adjuster.</span></span>
+            <input name="aleMonthsLeft" data-kind="months" inputmode="numeric" autocomplete="off" /></label>
             <label class="money-field" data-for="lot rebuilding standing"><span>Monthly costs<span class="hint">Mortgage, property tax, HOA, upkeep</span></span>
             <input name="monthlyCarry" data-kind="monthly" inputmode="text" autocomplete="off" /></label>
             <label class="money-field" data-for="lot rebuilding standing"><span>Monthly home insurance</span>
@@ -156,11 +160,12 @@
           </div>
         </section>
         </div>
-        <p class="fine" style="margin-top: 18px">Leaves out rent or living costs that happen on every path.</p>
+        <p class="fine" style="margin-top: 18px">Counts rent only for rebuild months your insurance doesn't cover. Living costs that happen on every path are left out.</p>
       </form>
 
       <section class="decide-results ph-no-capture" id="results" aria-label="Results" aria-live="polite">
         <p class="waiting-note" id="waiting-note" hidden>Fill in the highlighted boxes on the left to see your results.</p>
+        <p class="answer" id="answer"></p>
         <div class="verdict">
           <svg class="contours" id="contours" aria-hidden="true" viewBox="0 0 900 340" preserveAspectRatio="xMidYMid slice"></svg>
           <div class="verdict-top">
@@ -212,6 +217,13 @@
           </section>
         </div>
 
+        <section class="deadlines" id="deadlines" aria-labelledby="dl-h">
+          <h2 id="dl-h" class="small-caps" style="margin: 0 0 6px">Your deadlines</h2>
+          <p style="margin: 0 0 12px" id="dl-lede"></p>
+          <ol class="dl-list" id="dl-list"></ol>
+          <p class="fine">California Insurance Code sections 2060 and 2051.5; Internal Revenue Code sections 1033 and 121. Your policy can give you more time, never less. General information, not legal or tax advice.</p>
+        </section>
+
         <details class="family" id="family">
           <summary class="figure-head" style="border: 0; padding: 0">
             <h2 id="fam-h" class="small-caps" style="margin: 0">Deciding as a family?</h2>
@@ -249,7 +261,8 @@
             <li>Selling later: the projected price minus selling costs, rebuild costs not covered by insurance (with your overrun), and your monthly costs until the sale, with insurance premiums rising each year.</li>
             <li>Break-even: the sale price at that later date where both paths come out equal.</li>
             <li>Recovery speeds are assumptions: slow is &minus;2% a year, typical +3%, fast +6%. Nobody knows which will happen.</li>
-            <li>Not included: rent or living costs that happen on every path, taxes, and loan details. Ask a CPA about taxes before deciding.</li>
+            <li>Rent: counted only for the months your rebuild still needs after insurance stops paying for housing. If you sell the lot, the sale money is assumed to go toward your next home, so no rent is added there.</li>
+            <li>Not included: other living costs that happen on every path, taxes, and loan details. Ask a CPA about taxes before deciding.</li>
           </ul>
           <p style="margin: 10px 0 4px">How family decision mode scores each path (0 = poor fit, 1 = best fit). Money comes from the calculator.</p>
           <div class="table-wrap"><table id="fit-table"></table></div>

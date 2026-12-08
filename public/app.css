@@ -289,3 +289,20 @@ details.family > summary:focus-visible { outline: 2px solid var(--app-accent); o
   .app-head { padding-top: 0; }
   .decide-results { gap: 14pt; }
 }
+
+/* Answer first: one plain sentence above the numbers. */
+.answer { margin: 0 0 16px; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.3; letter-spacing: -0.01em; }
+.answer strong { font-weight: 600; }
+.answer .fine { display: block; margin-top: 6px; font-family: var(--font-body); }
+/* Deadlines */
+.deadlines { border-top: 1px solid var(--app-ink); padding-top: 20px; margin-top: 32px; }
+.dl-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.dl-list li { display: grid; grid-template-columns: minmax(110px, 150px) 1fr; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--app-line); }
+.dl-list li:first-child { border-top: 0; }
+.dl-when { font-weight: 600; }
+.dl-when small { display: block; font-weight: 400; color: var(--app-muted); font-size: 0.8125rem; }
+.dl-list li.soon .dl-when { color: var(--app-accent); }
+.dl-list li.past { opacity: 0.6; }
+.dl-tag { display: inline-block; margin-right: 6px; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--app-muted); }
+.dl-list p { margin: 2px 0 0; font-size: 0.875rem; color: #3C4651; }
+@media (max-width: 560px) { .dl-list li { grid-template-columns: 1fr; } }

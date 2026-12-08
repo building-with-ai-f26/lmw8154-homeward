@@ -89,7 +89,9 @@
     let note = field.querySelector(".bad-note");
     if (bad && !note) {
       note = document.createElement("span"); note.className = "bad-note"; note.setAttribute("role", "status");
-      note.textContent = inp.dataset.kind === "monthly" ? "Couldn't read that. Try 9000 or 9K." : "Couldn't read that. Try 2.4M or 750K.";
+      note.textContent = inp.dataset.kind === "monthly" ? "Couldn't read that. Try 9000 or 9K."
+        : inp.dataset.kind === "months" || inp.dataset.kind === "years" ? "Couldn't read that. Try a number like 12."
+          : "Couldn't read that. Try 2.4M or 750K.";
       field.append(note);
     } else if (!bad && note) note.remove();
   }
@@ -102,7 +104,7 @@
     return new Set([...set].filter((k) => keys.has(k)));
   }
   function visibleMoneyInputs() {
-    return [...form.querySelectorAll("input[data-kind='dollars'], input[data-kind='monthly']")]
+    return [...form.querySelectorAll("input[data-kind='dollars'], input[data-kind='monthly'], input[data-kind='months']")]
       .filter((inp) => !inp.closest("[data-for]").hidden);
   }
   function fieldKey(input) { return input.name === "homeValueStanding" ? "homeValueStanding" : input.name; }
@@ -110,7 +112,7 @@
   function fillForm() {
     form.querySelectorAll("input[data-kind]").forEach((inp) => {
       const key = fieldKey(inp);
-      if (blanks.has(key)) { if (document.activeElement !== inp) inp.value = ""; inp.placeholder = "e.g. 2.4M"; }
+      if (blanks.has(key)) { if (document.activeElement !== inp) inp.value = ""; inp.placeholder = { monthly: "e.g. 12K", months: "e.g. 12" }[inp.dataset.kind] || "e.g. 2.4M"; }
       else if (document.activeElement !== inp && !unreadable.has(key)) inp.value = display(inp.dataset.kind, state[key]);
       inp.closest(".money-field").classList.toggle("needs", blanks.has(key));
     });
@@ -186,7 +188,7 @@
       s.situation === "rebuilding"
         ? `Net in ${thisYear + c.sellNowYear}, after costs. Worth ${C.money(c.sellNowAtN)} by ${yearN} at ${s.returnPct}% a year.`
         : `Net after selling costs, today. Worth ${C.money(c.sellNowAtN)} by ${yearN} at ${s.returnPct}% a year.`,
-      `Net in ${yearN}, after ${s.situation === "standing" ? "monthly costs" : "rebuild and monthly costs"}. Slow to fast: ${C.money(sc.slow.sellLater)} to ${C.money(sc.fast.sellLater)}.`,
+      `Net in ${yearN}, after ${s.situation === "standing" ? "monthly costs" : c.rent > 0 ? "rebuild, monthly costs and rent" : "rebuild and monthly costs"}. Slow to fast: ${C.money(sc.slow.sellLater)} to ${C.money(sc.fast.sellLater)}.`,
       `Home value in ${thisYear + 10}. Range ${C.money(sc.slow.stay.homeValue)} to ${C.money(sc.fast.stay.homeValue)}. You'd put in about ${C.money(c.stay.putIn)} on the way.`,
     ];
     const values = [c.sellNow, c.sellLater, c.stay.homeValue];
@@ -197,10 +199,73 @@
       $(`p${i}-t`).parentElement.classList.toggle("lead", i === better);
     });
 
+    renderAnswer(result, yearN, titles);
+    renderDeadlines(result);
     drawChart(result, yearN);
     renderLotCheck(result.lotCheck);
     renderBuilder(result.builder, result.inputs);
     renderFamily(s, c, titles);
+  }
+
+  // Answer first: one sentence saying which path comes out ahead, by how much, and what would flip it.
+  // Both paths are compared at the same date (the sell-early money grows at the chosen rate).
+  function renderAnswer(result, yearN, titles) {
+    const s = result.inputs, c = result.chosen;
+    const name = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    const diff = c.sellLater - c.sellNowAtN;
+    const box = $("answer");
+    box.replaceChildren();
+    const b = (t) => { const x = document.createElement("strong"); x.textContent = t; return x; };
+    if (Math.abs(diff) < 0.05) {
+      box.append("At these numbers, ", b(name(titles[0])), " and ", b(name(titles[1])), ` come out about even by ${yearN}.`);
+    } else {
+      const win = diff > 0 ? titles[1] : titles[0], lose = diff > 0 ? titles[0] : titles[1];
+      box.append("At these numbers, ", b(name(win)), " leaves you about ", b(`${C.money(Math.abs(diff))} more`), ` by ${yearN} than ${name(lose)}.`);
+    }
+    const fine = document.createElement("span");
+    fine.className = "fine";
+    const flip = diff >= 0 ? "less" : "more";
+    fine.textContent = `With a ${C.SPEEDS[s.speed].label.toLowerCase()} recovery. This flips if the home sells for ${flip} than ${C.money(c.breakEven)} in ${yearN}.`
+      + (c.rent > 0 ? ` Includes about ${C.money(c.rent)} of rent for ${result.rent.months} rebuild months your insurance won't cover.` : "");
+    box.append(fine);
+  }
+
+  // Deadlines that can force a family's hand. Dates come from calc.js; this only lays them out.
+  function renderDeadlines(result) {
+    const today = new Date();
+    const list = C.deadlines(result.inputs, today);
+    const box = $("deadlines");
+    box.hidden = !list.length;
+    if (!list.length) return;
+    const r = result.rent, s = result.inputs;
+    $("dl-lede").textContent = r.months > 0
+      ? `Your rebuild runs about ${r.months} months past your housing coverage. At ${C.money(s.monthlyRent)} a month, that's about ${C.money(r.cost)} out of your pocket, now counted in your results.`
+      : "Based on what you entered, insurance pays for housing until your rebuild is done.";
+    const ol = $("dl-list");
+    ol.replaceChildren();
+    list.forEach((d) => {
+      const li = document.createElement("li");
+      const when = document.createElement("div"); when.className = "dl-when";
+      if (d.date) {
+        const dt = new Date(d.date + "T12:00:00");
+        const days = Math.round((dt - today) / 86400000);
+        const months = Math.round(days / 30.44);
+        when.textContent = dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        const rel = document.createElement("small");
+        rel.textContent = days < 0 ? "passed" : days <= 60 ? `${days} days away` : months < 24 ? `in ${months} months` : `in ${(months / 12).toFixed(1)} years`;
+        when.append(rel);
+        li.classList.toggle("soon", days >= 0 && days <= 120);
+        li.classList.toggle("past", days < 0);
+      } else when.textContent = d.when;
+      const body = document.createElement("div");
+      const tag = document.createElement("span"); tag.className = "dl-tag";
+      tag.textContent = { yours: "Your numbers", law: "California law", tax: "Taxes" }[d.kind];
+      const t = document.createElement("strong"); t.textContent = d.title;
+      const p = document.createElement("p"); p.textContent = d.note;
+      body.append(tag, t, p);
+      li.append(when, body);
+      ol.append(li);
+    });
   }
 
   // Plain-language reading of the break-even, built from the family's own numbers.
@@ -208,7 +273,8 @@
     const s = result.inputs, c = result.chosen;
     const carry = C.carrying(s, s.sellInYears);
     const costs = `${s.sellingCostPct}% selling costs, ${s.sellInYears} years of monthly costs (about ${C.money(carry)})`;
-    const oop = c.outOfPocket > 0 ? `, the ${C.money(c.outOfPocket)} of rebuilding that insurance doesn't cover` : "";
+    const oop = (c.outOfPocket > 0 ? `, the ${C.money(c.outOfPocket)} of rebuilding that insurance doesn't cover` : "")
+      + (c.rent > 0 ? `, about ${C.money(c.rent)} of rent for the rebuild months insurance won't pay for` : "");
     const earn = `what that money could have earned at ${s.returnPct}% a year (it would grow to about ${C.money(c.sellNowAtN)} by ${yearN})`;
     let first;
     if (s.situation === "lot") first = `If you rebuild and sell in ${yearN}, the home has to sell for at least ${C.money(c.breakEven)} for you to end up with more than selling the lot today for about ${C.money(c.sellNow)} after costs. That price covers ${costs}${oop}, and ${earn}.`;
