@@ -204,6 +204,39 @@
   }
 
 
+  function rows(id, headers, data) {
+    const t = $(id);
+    const head = document.createElement("tr");
+    headers.forEach((x) => { const th = document.createElement("th"); th.textContent = x; head.append(th); });
+    t.append(head);
+    data.forEach((r) => {
+      const tr = document.createElement("tr");
+      r.forEach((x) => { const td = document.createElement("td"); td.textContent = x; tr.append(td); });
+      t.append(tr);
+    });
+  }
+
+  function schoolTable(s) {
+    rows("school-table", ["School", "Before", "2025-26", "Change"], s.schools.map((x) =>
+      [x.name.replace(" Charter", ""), (x.before_note.startsWith("about") ? "~" : "") + fmtInt(x.before), fmtInt(x.now),
+       `${Math.round((x.now / x.before - 1) * 100)}%`]));
+    $("school-note").textContent = s.note;
+  }
+
+  function sizeTable(h) {
+    const sq = (n) => fmtInt(n) + " sq ft";
+    rows("size-table", ["New homes", "Permits", "Median size", "Middle half"], [
+      ["Before the fire", fmtInt(h.before_fire.permits), sq(h.before_fire.median_sq_ft), `${fmtInt(h.before_fire.middle_half_sq_ft[0])}–${sq(h.before_fire.middle_half_sq_ft[1])}`],
+      ["Since the fire", fmtInt(h.since_fire.permits), sq(h.since_fire.median_sq_ft), `${fmtInt(h.since_fire.middle_half_sq_ft[0])}–${sq(h.since_fire.middle_half_sq_ft[1])}`],
+    ]);
+    const drop = Math.round((1 - h.since_fire.median_sq_ft / h.before_fire.median_sq_ft) * 100);
+    $("size-note").textContent = `Homes going back up are about ${drop}% smaller than new homes built before the fire. ${h.caveat}`;
+  }
+
+  // The newer files load on their own, so a missing one never blanks the rest of the page.
+  get("schools").then(schoolTable).catch((e) => console.error(e));
+  get("home-size").then(sizeTable).catch((e) => console.error(e));
+
   Promise.all(["damage", "permits", "grid", "hmda", "insurance", "rebuild-timing"].map(get))
     .then(([damage, permits, grid, hmda, insurance, timing]) => {
       kpis(damage, permits, hmda);

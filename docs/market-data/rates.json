@@ -1,0 +1,10 @@
+{
+ "title": "US weekly average mortgage rates",
+ "as_of": "2026-12-03",
+ "fixed_30yr_pct": 7.21,
+ "fixed_15yr_pct": 6.5,
+ "fixed_30yr_year_ago_pct": 6.19,
+ "note": "National averages for home purchase loans. Construction loans for builders usually cost more.",
+ "source": "Freddie Mac Primary Mortgage Market Survey\u00ae (freddiemac.com/pmms). Update weekly by hand.",
+ "built_on": "2026-12-07"
+}

@@ -701,6 +701,17 @@
     }
   }
   async function loadContext() {
+    // Reference for the builder's borrowing rate: this week's national mortgage rate (Freddie Mac).
+    try {
+      const res = await fetch("/market-data/rates.json");
+      if (res.ok) {
+        const r = await res.json();
+        const dt = new Date(r.as_of + "T12:00:00");
+        const p = $("bm-rate");
+        p.textContent = `For reference: the average 30-year home mortgage was ${r.fixed_30yr_pct.toFixed(2)}% the week of ${dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} (Freddie Mac). Builders' construction loans usually cost more.`;
+        p.hidden = false;
+      }
+    } catch (e) { /* reference line is optional */ }
     // A reality check for the recovery speeds: how fast LA-area prices have actually grown.
     // Worked out from the published FHFA index file, so the numbers trace to the data.
     try {

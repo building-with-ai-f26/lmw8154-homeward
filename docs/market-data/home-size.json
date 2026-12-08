@@ -1,0 +1,26 @@
+{
+ "title": "Pacific Palisades: size of new single-family homes, before vs. since the fire",
+ "area": "ZIP 90272 (City of Los Angeles)",
+ "before_fire": {
+  "permits": 156,
+  "median_sq_ft": 5512,
+  "middle_half_sq_ft": [
+   3800,
+   7341
+  ],
+  "period": "Jan 2020 \u2013 Jan 6, 2025"
+ },
+ "since_fire": {
+  "permits": 1407,
+  "median_sq_ft": 3551,
+  "middle_half_sq_ft": [
+   2824,
+   4463
+  ],
+  "period": "Jan 7, 2025 \u2013 latest data"
+ },
+ "definition": "Square footage on 'Bldg-New' permits for 'Dwelling - Single Family'. Excludes blanks and sizes under 500 or over 30,000 sq ft.",
+ "caveat": "Permits show what owners plan to build, not what gets finished. Before the fire only 156 new homes were permitted in five years, so that median rests on a small number of homes.",
+ "source": "City of Los Angeles, Department of Building and Safety, 'Building Permits Issued from 2020 to Present' (data.lacity.org). Provided as is; may contain errors.",
+ "built_on": "2026-12-08"
+}

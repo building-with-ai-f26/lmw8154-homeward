@@ -1,0 +1,35 @@
+{
+ "title": "Pacific Palisades public schools: enrollment before vs. after the fire",
+ "schools": [
+  {
+   "name": "Palisades Charter High",
+   "before": 2900,
+   "before_note": "about, before the fire",
+   "now": 2393,
+   "now_year": "2025-26",
+   "now_source": "California Department of Education"
+  },
+  {
+   "name": "Palisades Charter Elementary",
+   "before": 410,
+   "before_note": "before the fire",
+   "now": 307,
+   "now_year": "2025-26",
+   "now_source": "LAist, Jan 2026"
+  },
+  {
+   "name": "Marquez Charter Elementary",
+   "before": 310,
+   "before_note": "before the fire",
+   "now": 127,
+   "now_year": "2025-26",
+   "now_source": "LAist, Jan 2026"
+  }
+ ],
+ "note": "Enrollment is one sign of whether families are coming back. Pali High students returned to their campus in January 2026; both elementary schools were badly damaged and LAUSD plans to rebuild them by the end of 2028.",
+ "sources": [
+  "California Department of Education, School Profile (cde.ca.gov), 2025-26 enrollment",
+  "LAist, 'LAUSD promises schools burned down in Palisades Fire will be rebuilt by 2028' (Jan 2026), pre-fire and current elementary enrollment and Pali High's pre-fire enrollment"
+ ],
+ "built_on": "2026-12-07"
+}
